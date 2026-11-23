@@ -1,10 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import { Eye, EyeOff } from 'lucide-react'
-import { isFilmmakerProfile } from '@/lib/utils'
+import { isFilmmakerProfile, isBlockedUser, isBlockedProfile } from '@/lib/utils'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -13,6 +13,15 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search)
+      if (params.get('blocked') === '1') {
+        setError('Seu acesso ao sistema foi bloqueado.')
+      }
+    }
+  }, [])
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault()
@@ -35,9 +44,16 @@ export default function LoginPage() {
     // Buscar role do usuário para redirecionar corretamente
     const { data: profile } = await supabase
       .from('profiles')
-      .select('role, nome, cargo')
+      .select('id, user_id, role, nome, cargo')
       .eq('user_id', authData.user.id)
       .single()
+
+    if (isBlockedUser(authData.user) || isBlockedProfile(profile)) {
+      await supabase.auth.signOut()
+      setError('Seu acesso ao sistema foi bloqueado.')
+      setLoading(false)
+      return
+    }
 
     const isFilmmaker = isFilmmakerProfile(profile)
     const isGestor = !isFilmmaker && (profile?.role === 'owner' || profile?.role === 'gestor_equipe' || profile?.role === 'gestor_financeiro' || (profile?.nome?.toLowerCase()?.includes('mola') || profile?.nome?.toLowerCase()?.includes('rennan') || profile?.nome?.toLowerCase()?.includes('renan')))

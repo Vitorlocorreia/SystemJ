@@ -1,12 +1,26 @@
 import Sidebar from '@/components/shared/Sidebar'
 import TopHeader from '@/components/shared/TopHeader'
 import { Toaster } from 'sonner'
+import { createClient } from '@/lib/supabase/server'
+import { redirect } from 'next/navigation'
+import { isBlockedUser } from '@/lib/utils'
 
 export default async function DashboardLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
+  const supabase = (await createClient()) as any
+  const { data: { user } } = await supabase.auth.getUser()
+
+  if (!user) {
+    redirect('/login')
+  }
+
+  if (isBlockedUser(user)) {
+    redirect('/login?blocked=1')
+  }
+
   return (
     <div className="flex h-screen overflow-hidden bg-background">
       <Sidebar />

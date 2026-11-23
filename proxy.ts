@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { isBlockedUser } from '@/lib/utils'
 
 export async function proxy(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request })
@@ -34,6 +35,31 @@ export async function proxy(request: NextRequest) {
   }
 
   const isAuthRoute = request.nextUrl.pathname.startsWith('/login')
+
+  if (user && isBlockedUser(user)) {
+    await supabase.auth.signOut()
+    if (!isAuthRoute || request.nextUrl.searchParams.get('blocked') !== '1') {
+      const url = request.nextUrl.clone()
+      url.pathname = '/login'
+      url.searchParams.set('blocked', '1')
+      const response = NextResponse.redirect(url)
+
+      supabaseResponse.cookies.getAll().forEach((cookie) => {
+        response.cookies.set(cookie.name, cookie.value, {
+          path: cookie.path,
+          domain: cookie.domain,
+          maxAge: cookie.maxAge,
+          expires: cookie.expires,
+          secure: cookie.secure,
+          httpOnly: cookie.httpOnly,
+          sameSite: cookie.sameSite,
+        })
+      })
+
+      return response
+    }
+    return supabaseResponse
+  }
 
   if (!user && !isAuthRoute) {
     const url = request.nextUrl.clone()
