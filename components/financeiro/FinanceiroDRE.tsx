@@ -1,0 +1,545 @@
+'use client'
+
+import { useMemo, useState } from 'react'
+import {
+  FileSpreadsheet,
+  TrendingUp,
+  TrendingDown,
+  ChevronDown,
+  ChevronRight,
+  Target,
+  Scale,
+  Columns,
+  ListTree,
+} from 'lucide-react'
+import { formatCurrency } from '@/lib/utils'
+import {
+  calcularDRE,
+  calcVariacaoPerc,
+  MONTH_SHORT,
+  getDataEfetiva,
+  isLancamentoPago,
+  type RegimeContabil,
+} from '@/lib/financeiro-utils'
+import type { Lancamento } from '@/types'
+
+interface FinanceiroDREProps {
+  lancamentosPeriodo: Lancamento[]
+  lancamentosPeriodoAnterior: Lancamento[]
+  lancamentosHistoricoEmpresa: Lancamento[]
+  periodoLabel: string
+  periodoAnteriorLabel: string
+  regime: RegimeContabil
+}
+
+export default function FinanceiroDRE({
+  lancamentosPeriodo,
+  lancamentosPeriodoAnterior,
+  lancamentosHistoricoEmpresa,
+  periodoLabel,
+  periodoAnteriorLabel,
+  regime,
+}: FinanceiroDREProps) {
+  const [visao, setVisao] = useState<'comparativa' | 'mensal_6m'>('comparativa')
+  const [expandedCodes, setExpandedCodes] = useState<Record<string, boolean>>({
+    '1': true,
+    '2': true,
+    '4': true,
+  })
+
+  function toggleExpand(code: string) {
+    setExpandedCodes(prev => ({ ...prev, [code]: !prev[code] }))
+  }
+
+  const dreAtual = useMemo(() => calcularDRE(lancamentosPeriodo), [lancamentosPeriodo])
+  const dreAnterior = useMemo(() => calcularDRE(lancamentosPeriodoAnterior), [lancamentosPeriodoAnterior])
+
+  // Ponto de Equilíbrio Contábil (Break-Even = Despesas Fixas / Índice de Margem de Contribuição)
+  const breakEven = useMemo(() => {
+    const indiceMC = dreAtual.receitaBruta > 0 ? dreAtual.margemContribuicao / dreAtual.receitaBruta : 0
+    if (indiceMC <= 0) {
+      return {
+        valor: dreAtual.despesasFixasEOpex + dreAtual.custosDiretos,
+        atingidoPerc: 0,
+      }
+    }
+    const ponto = dreAtual.despesasFixasEOpex / indiceMC
+    const atingidoPerc = ponto > 0 ? (dreAtual.receitaBruta / ponto) * 100 : 100
+    return { valor: ponto, atingidoPerc }
+  }, [dreAtual])
+
+  // Matriz DRE Mês a Mês (Últimos 6 meses)
+  const matrizMensal = useMemo(() => {
+    const now = new Date()
+    const cols: { key: string; label: string; lancs: Lancamento[] }[] = []
+
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1)
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+      cols.push({
+        key,
+        label: `${MONTH_SHORT[d.getMonth()]}/${String(d.getFullYear()).slice(-2)}`,
+        lancs: [],
+      })
+    }
+
+    lancamentosHistoricoEmpresa.forEach(l => {
+      if (l.status === 'cancelado') return
+      if (regime === 'caixa' && !isLancamentoPago(l)) return
+      const dRef = getDataEfetiva(l, regime)
+      if (!dRef) return
+      const mKey = dRef.slice(0, 7)
+      const col = cols.find(c => c.key === mKey)
+      if (col) col.lancs.push(l)
+    })
+
+    const dres = cols.map(c => ({
+      key: c.key,
+      label: c.label,
+      dre: calcularDRE(c.lancs),
+    }))
+
+    const acumulado = calcularDRE(cols.flatMap(c => c.lancs))
+    return { dres, acumulado }
+  }, [lancamentosHistoricoEmpresa, regime])
+
+  return (
+    <div className="space-y-6 animate-fade-in">
+      {/* Header & Seletor de Visão da DRE */}
+      <div className="bg-surface border border-border p-4 rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="p-2.5 rounded-lg bg-gold-muted text-gold border border-gold/30">
+            <FileSpreadsheet size={20} />
+          </div>
+          <div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <h3 className="font-display text-sm font-bold text-text-primary">
+                DRE Gerencial — Demonstrativo de Resultado do Exercício
+              </h3>
+              <span className="badge border border-gold/30 bg-gold-muted text-gold text-[10px] font-bold">
+                {regime === 'caixa' ? 'Regime de Caixa (Realizado)' : 'Regime de Competência'}
+              </span>
+            </div>
+            <p className="text-xs text-text-secondary mt-0.5">
+              Análise Vertical (% sobre Receita Bruta) e Horizontal (comparativo temporal) • {periodoLabel}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center p-1 bg-surface-elevated rounded-lg border border-border text-xs self-start md:self-auto">
+          <button
+            type="button"
+            onClick={() => setVisao('comparativa')}
+            className={`py-1.5 px-3 rounded-md font-bold flex items-center gap-1.5 transition-all ${
+              visao === 'comparativa' ? 'bg-gold text-black shadow-gold-glow' : 'text-text-secondary hover:text-text-primary'
+            }`}
+          >
+            <ListTree size={14} />
+            <span>DRE Analítica ({periodoLabel})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setVisao('mensal_6m')}
+            className={`py-1.5 px-3 rounded-md font-bold flex items-center gap-1.5 transition-all ${
+              visao === 'mensal_6m' ? 'bg-gold text-black shadow-gold-glow' : 'text-text-secondary hover:text-text-primary'
+            }`}
+          >
+            <Columns size={14} />
+            <span>Matriz 6 Meses</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Cards Executivos da DRE: Margem Bruta, OPEX, EBITDA e Ponto de Equilíbrio */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div className="card border-success/25">
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] font-bold text-text-secondary uppercase tracking-wider">Receita Bruta</span>
+            <span className="text-[10px] font-mono font-bold text-success bg-success/10 px-2 py-0.5 rounded">100% AV</span>
+          </div>
+          <p className="kpi-number text-success mt-2">{formatCurrency(dreAtual.receitaBruta)}</p>
+          <p className="text-[11px] text-text-secondary mt-1">
+            Recorrente: <strong>{formatCurrency(dreAtual.receitaRecorrente)}</strong> • Avulsa: <strong>{formatCurrency(dreAtual.receitaAvulsa)}</strong>
+          </p>
+        </div>
+
+        <div className="card border-cyan-500/25">
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] font-bold text-cyan-400 uppercase tracking-wider">Margem de Contribuição</span>
+            <span className="text-[10px] font-mono font-bold text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded">
+              {dreAtual.margemContribuicaoPerc.toFixed(1)}% AV
+            </span>
+          </div>
+          <p className="kpi-number text-cyan-400 mt-2">{formatCurrency(dreAtual.margemContribuicao)}</p>
+          <p className="text-[11px] text-text-secondary mt-1">
+            Após deduzir {formatCurrency(dreAtual.custosDiretos)} de custos diretos
+          </p>
+        </div>
+
+        <div className={`card ${dreAtual.resultadoLiquido >= 0 ? 'border-gold/35 shadow-gold-glow' : 'border-danger/35'}`}>
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] font-bold text-gold uppercase tracking-wider">Resultado Líquido (EBITDA)</span>
+            <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded ${dreAtual.resultadoLiquido >= 0 ? 'bg-gold-muted text-gold' : 'bg-danger/15 text-danger'}`}>
+              {dreAtual.margemLiquidaPerc.toFixed(1)}% Margem
+            </span>
+          </div>
+          <p className={`kpi-number mt-2 ${dreAtual.resultadoLiquido >= 0 ? 'text-gold' : 'text-danger'}`}>
+            {formatCurrency(dreAtual.resultadoLiquido)}
+          </p>
+          <p className="text-[11px] text-text-secondary mt-1">
+            Estrutura/OPEX: {formatCurrency(dreAtual.despesasFixasEOpex)}
+          </p>
+        </div>
+
+        <div className="card border-border">
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] font-bold text-text-secondary uppercase tracking-wider">Ponto de Equilíbrio</span>
+            <Target size={15} className="text-gold" />
+          </div>
+          <p className="kpi-number text-text-primary mt-2">{formatCurrency(breakEven.valor)}</p>
+          <div className="mt-2 space-y-1">
+            <div className="w-full h-1.5 bg-surface-elevated rounded-full overflow-hidden">
+              <div
+                className={`h-full rounded-full ${breakEven.atingidoPerc >= 100 ? 'bg-success' : 'bg-amber-400'}`}
+                style={{ width: `${Math.min(100, Math.max(0, breakEven.atingidoPerc))}%` }}
+              />
+            </div>
+            <p className="text-[10px] text-text-secondary flex justify-between">
+              <span>Break-even operacional</span>
+              <strong className={breakEven.atingidoPerc >= 100 ? 'text-success' : 'text-amber-400'}>
+                {breakEven.atingidoPerc.toFixed(0)}% coberto
+              </strong>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {visao === 'comparativa' ? (
+        /* VISÃO 1: DRE ANALÍTICA COM ANÁLISE VERTICAL E HORIZONTAL */
+        <div className="card p-0 overflow-hidden">
+          <div className="px-5 py-4 border-b border-border bg-surface-elevated flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Scale size={15} className="text-gold" />
+              <h4 className="font-display text-sm font-bold text-text-primary">
+                Estrutura Contábil Detalhada — {periodoLabel}
+              </h4>
+            </div>
+            <span className="text-[11px] text-text-secondary">
+              Clique nas linhas com seta para expandir as categorias
+            </span>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="border-b border-border bg-surface text-[10px] uppercase tracking-wider text-text-secondary">
+                  <th className="text-left py-3.5 px-5">Conta / Rubrica Gerencial</th>
+                  <th className="text-right py-3.5 px-4">{periodoLabel}</th>
+                  <th className="text-right py-3.5 px-4">AV (% Receita)</th>
+                  {periodoAnteriorLabel && (
+                    <>
+                      <th className="text-right py-3.5 px-4">{periodoAnteriorLabel}</th>
+                      <th className="text-right py-3.5 px-5">AH (Variação)</th>
+                    </>
+                  )}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border/70">
+                {dreAtual.linhas.map((linha, idx) => {
+                  const hasSub = Boolean(linha.subitens && linha.subitens.length > 0)
+                  const isOpen = Boolean(expandedCodes[linha.codigo])
+                  const linhaAnt = dreAnterior.linhas[idx]
+                  const valorAnt = linhaAnt ? linhaAnt.valor : 0
+                  const delta = calcVariacaoPerc(Math.abs(linha.valor), Math.abs(valorAnt))
+
+                  const rowStyle =
+                    linha.tipo === 'resultado'
+                      ? 'bg-gold/[0.08] font-bold border-t-2 border-gold/40'
+                      : linha.tipo === 'subtotal'
+                      ? 'bg-surface-elevated/80 font-bold'
+                      : linha.destaque
+                      ? 'bg-surface-elevated/40 font-semibold'
+                      : ''
+
+                  const valColor =
+                    linha.tipo === 'resultado'
+                      ? linha.valor >= 0
+                        ? 'text-gold text-sm'
+                        : 'text-danger text-sm'
+                      : linha.tipo === 'receita'
+                      ? 'text-success'
+                      : linha.tipo === 'subtotal'
+                      ? 'text-cyan-400'
+                      : 'text-danger'
+
+                  return (
+                    <FragmentRow
+                      key={linha.codigo}
+                      linha={linha}
+                      hasSub={hasSub}
+                      isOpen={isOpen}
+                      onToggle={() => toggleExpand(linha.codigo)}
+                      rowStyle={rowStyle}
+                      valColor={valColor}
+                      periodoAnteriorLabel={periodoAnteriorLabel}
+                      valorAnt={valorAnt}
+                      delta={delta}
+                    />
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ) : (
+        /* VISÃO 2: MATRIZ DRE MÊS A MÊS (6 MESES + ACUMULADO) */
+        <div className="card p-0 overflow-hidden">
+          <div className="px-5 py-4 border-b border-border bg-surface-elevated flex items-center justify-between">
+            <div>
+              <h4 className="font-display text-sm font-bold text-text-primary">
+                Evolução da DRE Mês a Mês (Últimos 6 Meses + Consolidado)
+              </h4>
+              <p className="text-xs text-text-secondary">
+                Comparação horizontal direta de faturamento, custos diretos, OPEX e margem líquida
+              </p>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="border-b border-border bg-surface text-[10px] uppercase tracking-wider text-text-secondary">
+                  <th className="text-left py-3.5 px-4 min-w-[210px]">Indicador DRE</th>
+                  {matrizMensal.dres.map(col => (
+                    <th key={col.key} className="text-right py-3.5 px-3 font-mono">
+                      {col.label}
+                    </th>
+                  ))}
+                  <th className="text-right py-3.5 px-4 bg-surface-elevated text-gold font-bold">
+                    Acumulado 6m
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border/70">
+                {/* Receita Recorrente */}
+                <tr className="hover:bg-surface-elevated/30">
+                  <td className="py-3 px-4 text-text-secondary pl-6">• Receita Recorrente (MRR)</td>
+                  {matrizMensal.dres.map(c => (
+                    <td key={c.key} className="py-3 px-3 text-right font-mono tabular-nums text-text-secondary">
+                      {formatCurrency(c.dre.receitaRecorrente)}
+                    </td>
+                  ))}
+                  <td className="py-3 px-4 text-right font-mono font-semibold bg-surface-elevated/50 tabular-nums">
+                    {formatCurrency(matrizMensal.acumulado.receitaRecorrente)}
+                  </td>
+                </tr>
+
+                {/* Receita Avulsa */}
+                <tr className="hover:bg-surface-elevated/30">
+                  <td className="py-3 px-4 text-text-secondary pl-6">• Projetos & Taxas Extras</td>
+                  {matrizMensal.dres.map(c => (
+                    <td key={c.key} className="py-3 px-3 text-right font-mono tabular-nums text-text-secondary">
+                      {formatCurrency(c.dre.receitaAvulsa)}
+                    </td>
+                  ))}
+                  <td className="py-3 px-4 text-right font-mono font-semibold bg-surface-elevated/50 tabular-nums">
+                    {formatCurrency(matrizMensal.acumulado.receitaAvulsa)}
+                  </td>
+                </tr>
+
+                {/* Receita Bruta */}
+                <tr className="bg-surface-elevated/50 font-bold">
+                  <td className="py-3.5 px-4 text-success">(+) Receita Operacional Bruta</td>
+                  {matrizMensal.dres.map(c => (
+                    <td key={c.key} className="py-3.5 px-3 text-right font-display tabular-nums text-success">
+                      {formatCurrency(c.dre.receitaBruta)}
+                    </td>
+                  ))}
+                  <td className="py-3.5 px-4 text-right font-display tabular-nums text-success bg-surface-elevated">
+                    {formatCurrency(matrizMensal.acumulado.receitaBruta)}
+                  </td>
+                </tr>
+
+                {/* Custos Diretos */}
+                <tr className="hover:bg-surface-elevated/30">
+                  <td className="py-3 px-4 text-danger">(−) Custos Diretos Operacionais</td>
+                  {matrizMensal.dres.map(c => (
+                    <td key={c.key} className="py-3 px-3 text-right font-mono tabular-nums text-danger">
+                      −{formatCurrency(c.dre.custosDiretos)}
+                    </td>
+                  ))}
+                  <td className="py-3 px-4 text-right font-mono font-semibold text-danger bg-surface-elevated/50 tabular-nums">
+                    −{formatCurrency(matrizMensal.acumulado.custosDiretos)}
+                  </td>
+                </tr>
+
+                {/* Margem de Contribuição */}
+                <tr className="bg-surface-elevated/60 font-bold">
+                  <td className="py-3 px-4 text-cyan-400">(=) Margem de Contribuição</td>
+                  {matrizMensal.dres.map(c => (
+                    <td key={c.key} className="py-3 px-3 text-right font-display tabular-nums text-cyan-400">
+                      {formatCurrency(c.dre.margemContribuicao)}
+                    </td>
+                  ))}
+                  <td className="py-3 px-4 text-right font-display tabular-nums text-cyan-400 bg-surface-elevated">
+                    {formatCurrency(matrizMensal.acumulado.margemContribuicao)}
+                  </td>
+                </tr>
+
+                {/* Despesas OPEX */}
+                <tr className="hover:bg-surface-elevated/30">
+                  <td className="py-3 px-4 text-danger">(−) Despesas Fixas & OPEX</td>
+                  {matrizMensal.dres.map(c => (
+                    <td key={c.key} className="py-3 px-3 text-right font-mono tabular-nums text-danger">
+                      −{formatCurrency(c.dre.despesasFixasEOpex)}
+                    </td>
+                  ))}
+                  <td className="py-3 px-4 text-right font-mono font-semibold text-danger bg-surface-elevated/50 tabular-nums">
+                    −{formatCurrency(matrizMensal.acumulado.despesasFixasEOpex)}
+                  </td>
+                </tr>
+
+                {/* Resultado Líquido */}
+                <tr className="bg-gold/[0.08] font-bold border-t-2 border-gold/40">
+                  <td className="py-4 px-4 text-gold">(=) Resultado Líquido (R$)</td>
+                  {matrizMensal.dres.map(c => (
+                    <td
+                      key={c.key}
+                      className={`py-4 px-3 text-right font-display text-sm tabular-nums ${
+                        c.dre.resultadoLiquido >= 0 ? 'text-gold' : 'text-danger'
+                      }`}
+                    >
+                      {formatCurrency(c.dre.resultadoLiquido)}
+                    </td>
+                  ))}
+                  <td
+                    className={`py-4 px-4 text-right font-display text-sm tabular-nums bg-gold/15 ${
+                      matrizMensal.acumulado.resultadoLiquido >= 0 ? 'text-gold' : 'text-danger'
+                    }`}
+                  >
+                    {formatCurrency(matrizMensal.acumulado.resultadoLiquido)}
+                  </td>
+                </tr>
+
+                {/* Margem Líquida % */}
+                <tr className="bg-surface">
+                  <td className="py-2.5 px-4 text-text-secondary font-semibold">Margem Líquida (%)</td>
+                  {matrizMensal.dres.map(c => (
+                    <td key={c.key} className="py-2.5 px-3 text-right font-mono text-[11px] text-text-secondary">
+                      {c.dre.receitaBruta > 0 ? `${c.dre.margemLiquidaPerc.toFixed(1)}%` : '—'}
+                    </td>
+                  ))}
+                  <td className="py-2.5 px-4 text-right font-mono font-bold text-gold bg-surface-elevated">
+                    {matrizMensal.acumulado.receitaBruta > 0
+                      ? `${matrizMensal.acumulado.margemLiquidaPerc.toFixed(1)}%`
+                      : '—'}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function FragmentRow({
+  linha,
+  hasSub,
+  isOpen,
+  onToggle,
+  rowStyle,
+  valColor,
+  periodoAnteriorLabel,
+  valorAnt,
+  delta,
+}: any) {
+  const isCostLine = linha.tipo === 'deducao' || linha.tipo === 'despesa'
+
+  return (
+    <>
+      <tr
+        onClick={hasSub ? onToggle : undefined}
+        className={`${rowStyle} ${hasSub ? 'cursor-pointer hover:bg-surface-elevated' : ''} transition-colors`}
+      >
+        <td className="py-3.5 px-5">
+          <div className="flex items-center gap-2">
+            {hasSub ? (
+              isOpen ? (
+                <ChevronDown size={14} className="text-gold shrink-0" />
+              ) : (
+                <ChevronRight size={14} className="text-text-secondary shrink-0" />
+              )
+            ) : (
+              <span className="w-3.5 shrink-0" />
+            )}
+            <span className={linha.destaque ? 'font-bold text-text-primary' : 'font-medium text-text-primary'}>
+              {linha.titulo}
+            </span>
+          </div>
+        </td>
+
+        <td className={`py-3.5 px-4 text-right font-display font-bold tabular-nums ${valColor}`}>
+          {formatCurrency(linha.valor)}
+        </td>
+
+        <td className="py-3.5 px-4 text-right font-mono text-text-secondary tabular-nums">
+          {linha.percReceita.toFixed(1)}%
+        </td>
+
+        {periodoAnteriorLabel && (
+          <>
+            <td className="py-3.5 px-4 text-right font-mono text-text-secondary tabular-nums">
+              {formatCurrency(valorAnt)}
+            </td>
+            <td className="py-3.5 px-5 text-right">
+              {delta === null ? (
+                <span className="text-text-secondary/50">—</span>
+              ) : (
+                <span
+                  className={`inline-flex items-center gap-0.5 px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
+                    delta === 0
+                      ? 'bg-surface-elevated text-text-secondary'
+                      : (delta > 0 && !isCostLine) || (delta < 0 && isCostLine)
+                      ? 'bg-success/15 text-success'
+                      : 'bg-danger/15 text-danger'
+                  }`}
+                >
+                  {delta > 0 ? <TrendingUp size={11} /> : delta < 0 ? <TrendingDown size={11} /> : null}
+                  <span>{delta > 0 ? `+${delta.toFixed(1)}%` : `${delta.toFixed(1)}%`}</span>
+                </span>
+              )}
+            </td>
+          </>
+        )}
+      </tr>
+
+      {hasSub &&
+        isOpen &&
+        linha.subitens.map((sub: any) => (
+          <tr key={sub.nome} className="bg-background/40 text-[11px] hover:bg-surface-elevated/20">
+            <td className="py-2.5 px-5 pl-12 text-text-secondary flex items-center gap-2">
+              <span
+                className="w-2 h-2 rounded-full shrink-0"
+                style={{ backgroundColor: sub.cor || '#888888' }}
+              />
+              <span>{sub.nome}</span>
+            </td>
+            <td className="py-2.5 px-4 text-right font-mono text-text-primary tabular-nums">
+              {isCostLine ? `−${formatCurrency(sub.valor)}` : formatCurrency(sub.valor)}
+            </td>
+            <td className="py-2.5 px-4 text-right font-mono text-text-secondary tabular-nums">
+              {sub.percReceita.toFixed(1)}%
+            </td>
+            {periodoAnteriorLabel && (
+              <>
+                <td className="py-2.5 px-4 text-right text-text-secondary/40">—</td>
+                <td className="py-2.5 px-5 text-right text-text-secondary/40">—</td>
+              </>
+            )}
+          </tr>
+        ))}
+    </>
+  )
+}

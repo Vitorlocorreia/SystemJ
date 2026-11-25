@@ -65,7 +65,7 @@ export default async function DashboardPage() {
     supabase.from('tarefas').select('*', { count: 'exact', head: true }).in('status', ['a_fazer', 'em_andamento']),
     isMola
       ? Promise.resolve({ data: [] })
-      : supabase.from('lancamentos').select('tipo, valor, empresa').gte('data_lancamento', new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0]),
+      : supabase.from('lancamentos').select('tipo, valor, empresa, status').gte('data_lancamento', new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0]),
     isMola
       ? Promise.resolve({ data: [] })
       : supabase.from('lancamentos').select('id, tipo, descricao, valor, status, data_vencimento, data_lancamento, empresa').eq('status', 'pendente'),
@@ -74,8 +74,9 @@ export default async function DashboardPage() {
       : supabase.from('cobrancas').select('id, valor_total, valor_pago, status, data_vencimento, empresa, cliente:clientes(nome, empresa)').neq('status', 'pago'),
   ])
 
-  const receitas = lancamentosDoMes?.filter(l => l.tipo === 'receita').reduce((s, l) => s + l.valor, 0) ?? 0
-  const despesas = lancamentosDoMes?.filter(l => l.tipo === 'despesa').reduce((s, l) => s + l.valor, 0) ?? 0
+  const realizadosDoMes = ((lancamentosDoMes as any[]) || []).filter(l => l.status !== 'pendente' && l.status !== 'cancelado')
+  const receitas = realizadosDoMes.filter(l => l.tipo === 'receita').reduce((s, l) => s + Number(l.valor || 0), 0)
+  const despesas = realizadosDoMes.filter(l => l.tipo === 'despesa').reduce((s, l) => s + Number(l.valor || 0), 0)
   const margem = receitas - despesas
 
   const todayStr = new Date().toISOString().split('T')[0]

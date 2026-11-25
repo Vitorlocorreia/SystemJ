@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
 import {
@@ -23,7 +23,8 @@ import {
   Info
 } from 'lucide-react'
 import { formatCurrency, formatDate } from '@/lib/utils'
-import type { Lancamento, Cliente, Cobranca, EmpresaGrupo } from '@/types'
+import { sincronizarCobrancaComCaixa } from '@/lib/financeiro-utils'
+import type { Lancamento, Cliente, Cobranca, CategoriaFinanceiro } from '@/types'
 
 export interface ItemVencimento {
   id: string
@@ -52,11 +53,13 @@ interface FinanceiroLembretesProps {
   lancamentos: Lancamento[]
   clientes: Cliente[]
   cobrancas: Cobranca[]
+  categorias?: CategoriaFinanceiro[]
   filtroEmpresaGlobal: string
   currentUserId?: string
   isVisualizador?: boolean
   onlyEmpresa?: 'jota_esportivo'
   onLancamentoUpdated?: (l: Lancamento) => void
+  onLancamentoSynced?: (l: Lancamento) => void
   onLancamentoDeleted?: (id: string) => void
   onCobrancaUpdated?: (c: Cobranca) => void
   onAbrirNovoLancamento?: (tipo: 'receita' | 'despesa', status: 'pendente') => void
@@ -66,11 +69,13 @@ export default function FinanceiroLembretes({
   lancamentos,
   clientes,
   cobrancas,
+  categorias = [],
   filtroEmpresaGlobal,
   currentUserId,
   isVisualizador = false,
   onlyEmpresa,
   onLancamentoUpdated,
+  onLancamentoSynced,
   onLancamentoDeleted,
   onCobrancaUpdated,
   onAbrirNovoLancamento
@@ -83,6 +88,12 @@ export default function FinanceiroLembretes({
   )
   const [processandoId, setProcessandoId] = useState<string | null>(null)
   const [copiadoId, setCopiadoId] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!onlyEmpresa && filtroEmpresaGlobal) {
+      setEmpresaFiltro(filtroEmpresaGlobal as any)
+    }
+  }, [filtroEmpresaGlobal, onlyEmpresa])
 
   // Data atual de referência
   const now = new Date()
@@ -322,16 +333,18 @@ export default function FinanceiroLembretes({
         toast.success(`Baixa efetuada com sucesso: ${item.descricao}`)
         if (onLancamentoUpdated) onLancamentoUpdated(data)
       } else if (item.origem === 'cobranca_contrato' && item.rawCliente) {
-        // Atualizar ou inserir cobrança de mensalidade como paga
+        // Atualizar ou inserir cobrança de mensalidade como paga E espelhar no fluxo de caixa
         const cliente = item.rawCliente
         const mesRefKey = `${item.dataVencimento.slice(0, 7)}-01`
+        const valorTotalContrato = Number(cliente.valor_contrato || item.valor || 0)
+        let cobrancaSalva: Cobranca
 
         if (item.rawCobranca) {
           const { data, error } = await supabase
             .from('cobrancas')
             .update({
               status: 'pago',
-              valor_pago: item.valor,
+              valor_pago: valorTotalContrato,
               data_pagamento: new Date().toISOString()
             })
             .eq('id', item.rawCobranca.id)
@@ -339,18 +352,16 @@ export default function FinanceiroLembretes({
             .single()
 
           if (error) throw error
-          toast.success(`Mensalidade de ${cliente.nome} marcada como paga!`)
-          if (onCobrancaUpdated) onCobrancaUpdated(data)
+          cobrancaSalva = data
         } else {
-          // Criar registro de cobrança paga
           const { data, error } = await supabase
             .from('cobrancas')
             .insert({
               cliente_id: cliente.id,
               empresa: cliente.empresa || 'jota_esportivo',
               mes_referencia: mesRefKey,
-              valor_total: item.valor,
-              valor_pago: item.valor,
+              valor_total: valorTotalContrato,
+              valor_pago: valorTotalContrato,
               status: 'pago',
               data_vencimento: item.dataVencimento,
               data_pagamento: new Date().toISOString(),
@@ -360,9 +371,25 @@ export default function FinanceiroLembretes({
             .single()
 
           if (error) throw error
-          toast.success(`Cobrança de ${cliente.nome} registrada e quitada!`)
-          if (onCobrancaUpdated) onCobrancaUpdated(data)
+          cobrancaSalva = data
         }
+
+        if (onCobrancaUpdated) onCobrancaUpdated(cobrancaSalva)
+
+        const syncRes = await sincronizarCobrancaComCaixa({
+          supabase,
+          cobranca: cobrancaSalva,
+          cliente,
+          categorias,
+          currentUserId,
+          acao: 'pagar',
+          valorSessao: valorTotalContrato,
+          dataPagamento: todayStr,
+        })
+        if (syncRes.lancamentoSalvo && onLancamentoSynced) {
+          onLancamentoSynced(syncRes.lancamentoSalvo)
+        }
+        toast.success(`Mensalidade de ${cliente.nome} quitada e lançada no caixa!`)
       }
     } catch (err: any) {
       console.error('Erro ao dar baixa:', err)
@@ -407,11 +434,11 @@ export default function FinanceiroLembretes({
     let msg = ''
     if (item.statusPrazo === 'atrasado') {
       const dias = Math.abs(item.diasDiferenca)
-      msg = `Olá, *${nomeCliente}*! Tudo bem?\n\nPassando pelo setor financeiro do *Grupo Jota*, identificamos a mensalidade no valor de *R$ ${valorStr}*, cujo vencimento foi em *${vencFormatado}* (há ${dias} dia${dias > 1 ? 's' : ''}).\n\nCaso já tenha efetuado o pagamento, por favor desconsidere ou nos envie o comprovante. Caso precise da chave PIX ou boleto, estamos à disposição!\n\n_Equipe Financeira Grupo Jota_`
+      msg = `Olá, *${nomeCliente}*! Tudo bem?\n\nPassando pelo setor financeiro do *Grupo Jota*, identificamos a mensalidade no valor de *${valorStr}*, cujo vencimento foi em *${vencFormatado}* (há ${dias} dia${dias > 1 ? 's' : ''}).\n\nCaso já tenha efetuado o pagamento, por favor desconsidere ou nos envie o comprovante. Caso precise da chave PIX ou boleto, estamos à disposição!\n\n_Equipe Financeira Grupo Jota_`
     } else if (item.statusPrazo === 'hoje') {
-      msg = `Olá, *${nomeCliente}*! Tudo bem?\n\nLembramos que hoje (*${vencFormatado}*) é a data de vencimento da mensalidade da sua conta no valor de *R$ ${valorStr}* junto ao *Grupo Jota*.\n\nQualquer dúvida ou se precisar de chave PIX/dados bancários, conte conosco!\n\n_Equipe Financeira Grupo Jota_`
+      msg = `Olá, *${nomeCliente}*! Tudo bem?\n\nLembramos que hoje (*${vencFormatado}*) é a data de vencimento da mensalidade da sua conta no valor de *${valorStr}* junto ao *Grupo Jota*.\n\nQualquer dúvida ou se precisar de chave PIX/dados bancários, conte conosco!\n\n_Equipe Financeira Grupo Jota_`
     } else {
-      msg = `Olá, *${nomeCliente}*! Tudo bem?\n\nLembramos que a sua mensalidade no valor de *R$ ${valorStr}* vence em *${vencFormatado}*.\n\nCaso precise da chave PIX ou de alguma informação, estamos à disposição!\n\n_Equipe Financeira Grupo Jota_`
+      msg = `Olá, *${nomeCliente}*! Tudo bem?\n\nLembramos que a sua mensalidade no valor de *${valorStr}* vence em *${vencFormatado}*.\n\nCaso precise da chave PIX ou de alguma informação, estamos à disposição!\n\n_Equipe Financeira Grupo Jota_`
     }
 
     navigator.clipboard.writeText(msg)

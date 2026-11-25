@@ -24,17 +24,21 @@ import {
   RotateCcw
 } from 'lucide-react'
 import { formatCurrency } from '@/lib/utils'
-import type { Cliente, Projeto, EmpresaGrupo, Cobranca, Lancamento } from '@/types'
+import { parseCurrencyBR, sincronizarCobrancaComCaixa } from '@/lib/financeiro-utils'
+import type { Cliente, Projeto, EmpresaGrupo, Cobranca, Lancamento, CategoriaFinanceiro } from '@/types'
 
 interface FinanceiroContratosProps {
   clientes: Cliente[]
   projetos: Projeto[]
   cobrancas: Cobranca[]
+  categorias?: CategoriaFinanceiro[]
   filtroEmpresaGlobal: string
   currentUserId?: string
   onClientesChange: (clientes: Cliente[]) => void
   onCobrancasChange: (cobrancas: Cobranca[]) => void
   onLancamentoCreated?: (lancamento: Lancamento) => void
+  onLancamentoSynced?: (lancamento: Lancamento) => void
+  onLancamentoRemovedByCobrancaId?: (cobrancaId: string) => void
   isVisualizador?: boolean
 }
 
@@ -47,11 +51,14 @@ export default function FinanceiroContratos({
   clientes,
   projetos,
   cobrancas,
+  categorias = [],
   filtroEmpresaGlobal,
   currentUserId,
   onClientesChange,
   onCobrancasChange,
   onLancamentoCreated,
+  onLancamentoSynced,
+  onLancamentoRemovedByCobrancaId,
   isVisualizador = false
 }: FinanceiroContratosProps) {
   const [activeSubTab, setActiveSubTab] = useState<'mensalidades' | 'contratos'>('mensalidades')
@@ -232,7 +239,7 @@ export default function FinanceiroContratos({
 
     setSavingContrato(true)
     const supabase = createClient()
-    const valorNum = novoValorContrato ? parseFloat(novoValorContrato.replace(',', '.')) : null
+    const valorNum = novoValorContrato ? parseCurrencyBR(novoValorContrato) : null
 
     try {
       const { data, error } = await supabase
@@ -285,10 +292,10 @@ export default function FinanceiroContratos({
     setModalPagamentoAberto(true)
   }
 
-  // Estornar / Reabrir Cobrança como Pendente
+  // Estornar / Reabrir Cobrança como Pendente (e remover espelho do fluxo de caixa)
   async function handleEstornarPagamento() {
-    if (!cobrancaPagamento) return
-    if (!confirm('Deseja estornar o pagamento e reabrir a cobrança como Pendente?')) return
+    if (!cobrancaPagamento || !clientePagamento) return
+    if (!confirm('Deseja estornar o pagamento, remover o lançamento espelho do caixa e reabrir a cobrança como Pendente?')) return
 
     setSavingPagamento(true)
     const supabase = createClient() as any
@@ -304,14 +311,28 @@ export default function FinanceiroContratos({
       .select('*')
       .single()
 
-    setSavingPagamento(false)
     if (error) {
+      setSavingPagamento(false)
       toast.error('Erro ao estornar pagamento: ' + error.message)
-    } else {
-      onCobrancasChange(cobrancas.map(c => c.id === data.id ? data : c))
-      setModalPagamentoAberto(false)
-      toast.success('Pagamento estornado! Cobrança reaberta como Pendente.')
+      return
     }
+
+    await sincronizarCobrancaComCaixa({
+      supabase,
+      cobranca: cobrancaPagamento,
+      cliente: clientePagamento,
+      categorias,
+      currentUserId,
+      acao: 'estornar',
+    })
+
+    setSavingPagamento(false)
+    onCobrancasChange(cobrancas.map(c => c.id === data.id ? data : c))
+    if (onLancamentoRemovedByCobrancaId) {
+      onLancamentoRemovedByCobrancaId(cobrancaPagamento.id)
+    }
+    setModalPagamentoAberto(false)
+    toast.success('Pagamento estornado e removido do fluxo de caixa!')
   }
 
   // Registrar pagamento (Integral ou Parcial)
@@ -320,7 +341,7 @@ export default function FinanceiroContratos({
     if (!clientePagamento) return
 
     const valorMensal = clientePagamento.valor_contrato || 0
-    const valorPagoSessao = parseFloat(valorPagoInput.replace(',', '.')) || 0
+    const valorPagoSessao = parseCurrencyBR(valorPagoInput)
 
     if (valorPagoSessao <= 0) {
       toast.error('Informe um valor de pagamento válido maior que zero.')
@@ -332,10 +353,12 @@ export default function FinanceiroContratos({
 
     try {
       const diaVenc = clientePagamento.dia_vencimento || 10
-      const dataVenc = new Date(dataReferencia.getFullYear(), dataReferencia.getMonth(), diaVenc).toISOString().slice(0, 10)
+      const dataVenc = `${dataReferencia.getFullYear()}-${String(dataReferencia.getMonth() + 1).padStart(2, '0')}-${String(Math.min(diaVenc, 28)).padStart(2, '0')}`
       
       const jaPagoAnterior = cobrancaPagamento ? Number(cobrancaPagamento.valor_pago || 0) : 0
-      const totalPagoAcumulado = jaPagoAnterior + valorPagoSessao
+      // Se já estava quitado integralmente, editar substitui o valor em vez de somar duplicado!
+      const jaEstavaQuitado = cobrancaPagamento?.status === 'pago' && jaPagoAnterior >= valorMensal
+      const totalPagoAcumulado = jaEstavaQuitado ? valorPagoSessao : jaPagoAnterior + valorPagoSessao
 
       let novoStatusCobranca: Cobranca['status'] = 'pendente'
       if (totalPagoAcumulado >= valorMensal) {
@@ -347,13 +370,12 @@ export default function FinanceiroContratos({
       let cobrancaSalva: Cobranca
 
       if (cobrancaPagamento) {
-        // Atualizar cobrança existente
         const { data, error } = await supabase
           .from('cobrancas')
           .update({
             valor_pago: totalPagoAcumulado,
             status: novoStatusCobranca,
-            data_pagamento: new Date(dataPagamentoInput).toISOString(),
+            data_pagamento: new Date(dataPagamentoInput + 'T12:00:00').toISOString(),
             observacao: observacaoPagamento || null
           })
           .eq('id', cobrancaPagamento.id)
@@ -364,7 +386,6 @@ export default function FinanceiroContratos({
         cobrancaSalva = data
         onCobrancasChange(cobrancas.map(c => c.id === cobrancaSalva.id ? cobrancaSalva : c))
       } else {
-        // Inserir nova cobrança
         const { data, error } = await supabase
           .from('cobrancas')
           .insert({
@@ -375,7 +396,7 @@ export default function FinanceiroContratos({
             valor_pago: totalPagoAcumulado,
             status: novoStatusCobranca,
             data_vencimento: dataVenc,
-            data_pagamento: new Date(dataPagamentoInput).toISOString(),
+            data_pagamento: new Date(dataPagamentoInput + 'T12:00:00').toISOString(),
             observacao: observacaoPagamento || null
           })
           .select('*')
@@ -386,50 +407,21 @@ export default function FinanceiroContratos({
         onCobrancasChange([cobrancaSalva, ...cobrancas])
       }
 
-      // Se marcado para lançar no fluxo de caixa, cria o lançamento contábil
+      // Sincroniza com o fluxo de caixa sem duplicar registros
       if (lancarNoCaixa) {
-        const descricaoLancamento = `Mensalidade ${mesReferenciaLabel} - ${clientePagamento.nome} (${novoStatusCobranca === 'pago' ? 'Integral' : 'Parcial'})`
-        
-        let validProfileId: string | null = null
-        if (currentUserId) {
-          const { data: prof } = await (supabase as any)
-            .from('profiles')
-            .select('id')
-            .or(`id.eq.${currentUserId},user_id.eq.${currentUserId}`)
-            .maybeSingle()
-          if (prof?.id) validProfileId = prof.id
-        }
-        if (!validProfileId) {
-          const { data: { user } } = await supabase.auth.getUser()
-          if (user) {
-            const { data: prof } = await (supabase as any)
-              .from('profiles')
-              .select('id')
-              .eq('user_id', user.id)
-              .maybeSingle()
-            if (prof?.id) validProfileId = prof.id
-          }
-        }
-
-        const { data: lancamentoData, error: lancamentoErr } = await supabase
-          .from('lancamentos')
-          .insert({
-            tipo: 'receita',
-            descricao: descricaoLancamento,
-            valor: valorPagoSessao,
-            cliente_id: clientePagamento.id,
-            empresa: clientePagamento.empresa || 'jota_esportivo',
-            data_lancamento: dataPagamentoInput,
-            status: 'pago',
-            data_pagamento: dataPagamentoInput,
-            cobranca_id: cobrancaSalva.id,
-            criado_por: validProfileId
-          })
-          .select('*, categoria:categorias_financeiro(nome, cor), cliente:clientes(id, nome, empresa)')
-          .single()
-
-        if (!lancamentoErr && lancamentoData && onLancamentoCreated) {
-          onLancamentoCreated(lancamentoData as any)
+        const syncRes = await sincronizarCobrancaComCaixa({
+          supabase,
+          cobranca: cobrancaSalva,
+          cliente: clientePagamento,
+          categorias,
+          currentUserId,
+          acao: 'pagar',
+          valorSessao: valorPagoSessao,
+          dataPagamento: dataPagamentoInput,
+        })
+        if (syncRes.lancamentoSalvo) {
+          if (onLancamentoSynced) onLancamentoSynced(syncRes.lancamentoSalvo)
+          else if (onLancamentoCreated) onLancamentoCreated(syncRes.lancamentoSalvo)
         }
       }
 
@@ -1003,7 +995,7 @@ export default function FinanceiroContratos({
                 </div>
                 {tipoPagamento === 'parcial' && (
                   <p className="text-[10px] text-amber-400 mt-1">
-                    Saldo restante: {formatCurrency(Math.max(0, (clientePagamento.valor_contrato || 0) - (cobrancaPagamento ? Number(cobrancaPagamento.valor_pago || 0) : 0) - (parseFloat(valorPagoInput.replace(',', '.')) || 0)))}
+                    Saldo restante: {formatCurrency(Math.max(0, (clientePagamento.valor_contrato || 0) - (cobrancaPagamento ? Number(cobrancaPagamento.valor_pago || 0) : 0) - parseCurrencyBR(valorPagoInput)))}
                   </p>
                 )}
               </div>

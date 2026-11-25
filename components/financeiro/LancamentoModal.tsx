@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
 import { X, DollarSign, Calendar, Tag, User, Briefcase, Building2, Link as LinkIcon } from 'lucide-react'
+import { parseCurrencyBR } from '@/lib/financeiro-utils'
 import type { CategoriaFinanceiro, ClientePublico, Projeto, Lancamento, EmpresaGrupo } from '@/types'
 
 interface LancamentoModalProps {
@@ -90,7 +91,7 @@ export default function LancamentoModal({
       return
     }
 
-    const valorNum = parseFloat(valor.replace(',', '.'))
+    const valorNum = parseCurrencyBR(valor)
     if (isNaN(valorNum) || valorNum <= 0) {
       toast.error('Informe um valor válido maior que zero.')
       return
