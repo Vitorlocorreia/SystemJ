@@ -36,6 +36,7 @@ export interface Cliente {
   data_fim_contrato?: string | null
   dia_vencimento?: number | null
   forma_pagamento?: string | null
+  divisao_receita?: string | null
   empresa?: EmpresaGrupo | string
   logo_url?: string | null
   avatar_url?: string | null
@@ -55,6 +56,7 @@ export interface ClientePublico {
   data_fim_contrato?: string | null
   dia_vencimento?: number | null
   forma_pagamento?: string | null
+  divisao_receita?: string | null
   empresa?: EmpresaGrupo | string
   logo_url?: string | null
   avatar_url?: string | null

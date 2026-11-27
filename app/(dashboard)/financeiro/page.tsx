@@ -45,7 +45,7 @@ export default async function FinanceiroPage() {
       .order('nome'),
     supabase
       .from('clientes')
-      .select('id, nome, cnpj_cpf, email, telefone, segmento, status, valor_contrato, data_inicio_contrato, data_fim_contrato, dia_vencimento, forma_pagamento, empresa, created_at')
+      .select('*')
       .order('nome'),
     supabase
       .from('projetos')

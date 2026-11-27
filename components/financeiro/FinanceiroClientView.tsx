@@ -42,6 +42,10 @@ import {
   isLancamentoPago,
   isCustoDiretoOperacional,
   getEmpresaLabel,
+  DIVISOES_RECEITA_OFICIAIS,
+  calcularResumoDivisoesReceita,
+  identificarDivisaoLancamento,
+  extrairDivisaoDoCliente,
   type RegimeContabil,
   type FiltroPeriodoState,
 } from '@/lib/financeiro-utils'
@@ -119,6 +123,7 @@ export default function FinanceiroClientView({
   // Filtros locais do Extrato Operacional
   const [tipoFiltro, setTipoFiltro] = useState<'todos' | 'receita' | 'despesa'>('todos')
   const [statusExtratoFiltro, setStatusExtratoFiltro] = useState<'todos' | 'pago' | 'pendente'>('todos')
+  const [divisaoExtratoFiltro, setDivisaoExtratoFiltro] = useState<string>('todas')
   const [categoriaFiltro, setCategoriaFiltro] = useState('todos')
   const [clienteExtratoFiltro, setClienteExtratoFiltro] = useState('todos')
   const [searchTerm, setSearchTerm] = useState('')
@@ -346,6 +351,17 @@ export default function FinanceiroClientView({
     alertaPendencias.aReceberAtrasado,
   ])
 
+  // Resumo executivo das 4 Divisões de Receita (+ Outras/Projetos)
+  const resumoDivisoes = useMemo(() => {
+    return calcularResumoDivisoesReceita(lancamentosPeriodo, clientes, categorias, empresaFiltro)
+  }, [lancamentosPeriodo, clientes, categorias, empresaFiltro])
+
+  const clientesMap = useMemo(() => {
+    const m = new Map<string, Cliente>()
+    clientes.forEach(c => m.set(c.id, c))
+    return m
+  }, [clientes])
+
   // Extrato Filtrado (permite ver pagos e pendentes claramente na tabela!)
   const lancamentosExtrato = useMemo(() => {
     return lancamentosPeriodoTodosStatus
@@ -355,6 +371,11 @@ export default function FinanceiroClientView({
         if (statusExtratoFiltro === 'pendente' && pago) return false
 
         if (tipoFiltro !== 'todos' && l.tipo !== tipoFiltro) return false
+        if (divisaoExtratoFiltro !== 'todas') {
+          if (l.tipo !== 'receita') return false
+          const div = identificarDivisaoLancamento(l, clientesMap)
+          if (div !== divisaoExtratoFiltro) return false
+        }
         if (categoriaFiltro !== 'todos' && l.categoria_id !== categoriaFiltro) return false
         if (clienteExtratoFiltro !== 'todos' && l.cliente_id !== clienteExtratoFiltro) return false
 
@@ -381,6 +402,8 @@ export default function FinanceiroClientView({
     lancamentosPeriodoTodosStatus,
     statusExtratoFiltro,
     tipoFiltro,
+    divisaoExtratoFiltro,
+    clientesMap,
     categoriaFiltro,
     clienteExtratoFiltro,
     searchTerm,
@@ -501,7 +524,7 @@ export default function FinanceiroClientView({
       const wb = XLSX.utils.book_new()
 
       // ABA 1: DRE Gerencial do Período
-      const dre = calcularDRE(lancamentosPeriodo)
+      const dre = calcularDRE(lancamentosPeriodo, clientes)
       const dreRows: any[] = [
         { Rubrica: `DRE GERENCIAL — ${intervalo.label} (${regime.toUpperCase()})`, Valor_R$: '', AV_Perc: '' },
         ...dre.linhas.flatMap(l => [
@@ -532,6 +555,7 @@ export default function FinanceiroClientView({
               : 'Despesa Fixa / OPEX'
             : 'Operacional',
         Empresa: getEmpresaLabel(l.empresa as string),
+        Divisao_Receita: l.tipo === 'receita' ? identificarDivisaoLancamento(l, clientesMap) : '',
         Descricao: l.descricao,
         Categoria: l.categoria?.nome || 'Sem Categoria',
         Cliente: l.cliente?.nome || '',
@@ -562,6 +586,7 @@ export default function FinanceiroClientView({
           Cliente: c.nome,
           Status: c.status,
           Empresa: getEmpresaLabel(c.empresa as string),
+          Divisao_Receita: extrairDivisaoDoCliente(c).divisao || 'Não definida',
           Valor_Contrato_Mensal_R$: Number(c.valor_contrato || 0),
           Dia_Vencimento: c.dia_vencimento || 10,
           Forma_Pagamento: c.forma_pagamento || 'PIX',
@@ -570,9 +595,20 @@ export default function FinanceiroClientView({
         }))
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(mrrRows), '4_Contratos_MRR')
 
+      // ABA 5: Divisões de Receita
+      const divRows = resumoDivisoes.map(d => ({
+        Divisao: d.nome,
+        Receita_Periodo_R$: d.receitaPeriodo,
+        Share_Faturamento_Perc: `${d.percReceita.toFixed(1)}%`,
+        MRR_Contratado_Mensal_R$: d.mrrContratado,
+        Contratos_Ativos: d.qtdContratos,
+        Qtd_Lancamentos_Periodo: d.qtdLancamentos,
+      }))
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(divRows), '5_Divisoes_Receita')
+
       const fileName = `Relatorio_CFO_GrupoJota_${empresaFiltro}_${now.toISOString().slice(0, 10)}.xlsx`
       XLSX.writeFile(wb, fileName)
-      toast.success('Relatório CFO completo (4 abas) exportado em Excel!')
+      toast.success('Relatório CFO completo (5 abas) exportado em Excel!')
     } catch (err) {
       console.error('Erro ao exportar:', err)
       toast.error('Erro ao gerar relatório Excel.')
@@ -1124,12 +1160,115 @@ export default function FinanceiroClientView({
             </div>
           </div>
 
+          {/* PAINEL DE DIVISÕES DE RECEITA (4 VERTICAIS OFICIAIS + OUTRAS) */}
+          <div className="card p-4 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 className="font-display text-sm font-bold text-text-primary flex items-center gap-2">
+                  <span>Divisões de Receita — Faturamento & MRR por Vertical</span>
+                </h3>
+                <p className="text-[11px] text-text-secondary">
+                  Clique em uma divisão para filtrar diretamente os lançamentos do extrato abaixo
+                </p>
+              </div>
+              {divisaoExtratoFiltro !== 'todas' && (
+                <button
+                  type="button"
+                  onClick={() => setDivisaoExtratoFiltro('todas')}
+                  className="text-xs font-bold text-gold hover:underline self-start sm:self-auto"
+                >
+                  ✕ Limpar filtro ({divisaoExtratoFiltro})
+                </button>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+              {resumoDivisoes.slice(0, 4).map(div => {
+                const isSelected = divisaoExtratoFiltro === div.nome
+                return (
+                  <button
+                    key={div.nome}
+                    type="button"
+                    onClick={() => {
+                      if (isSelected) {
+                        setDivisaoExtratoFiltro('todas')
+                      } else {
+                        setTipoFiltro('receita')
+                        setDivisaoExtratoFiltro(div.nome)
+                      }
+                    }}
+                    className={`p-3.5 rounded-xl border text-left transition-all ${
+                      isSelected
+                        ? 'border-gold bg-gold-muted shadow-gold-glow'
+                        : 'border-border bg-surface-elevated/60 hover:border-border-hover'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-text-primary flex items-center gap-1.5 truncate">
+                        <span>{div.icone}</span>
+                        <span className="truncate">{div.nome}</span>
+                      </span>
+                      <span
+                        className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-surface"
+                        style={{ color: div.cor }}
+                      >
+                        {div.percReceita.toFixed(0)}%
+                      </span>
+                    </div>
+
+                    <p className="font-display text-lg font-bold mt-2 tabular-nums" style={{ color: div.cor }}>
+                      {formatCurrency(div.receitaPeriodo)}
+                    </p>
+
+                    <div className="w-full h-1.5 bg-surface rounded-full overflow-hidden mt-2">
+                      <div
+                        className="h-full rounded-full transition-all"
+                        style={{
+                          width: `${Math.min(100, Math.max(div.receitaPeriodo > 0 ? 4 : 0, div.percReceita))}%`,
+                          backgroundColor: div.cor,
+                        }}
+                      />
+                    </div>
+
+                    <div className="flex items-center justify-between text-[10px] text-text-secondary mt-2">
+                      <span>MRR: <strong>{formatCurrency(div.mrrContratado)}</strong></span>
+                      <span>{div.qtdContratos} contrato(s)</span>
+                    </div>
+                  </button>
+                )
+              })}
+            </div>
+
+            {resumoDivisoes[4] && resumoDivisoes[4].receitaPeriodo > 0 && (
+              <div className="flex items-center justify-between pt-2 border-t border-border/60 text-xs text-text-secondary">
+                <span>
+                  ⚡ Outras Receitas & Projetos Extras (Sistemas, Taxas Avulsas, Contratos ainda sem divisão definida):
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTipoFiltro('receita')
+                    setDivisaoExtratoFiltro(
+                      divisaoExtratoFiltro === 'Outras Receitas / Projetos'
+                        ? 'todas'
+                        : 'Outras Receitas / Projetos'
+                    )
+                  }}
+                  className="font-mono font-bold text-purple-400 hover:underline"
+                >
+                  {formatCurrency(resumoDivisoes[4].receitaPeriodo)} ({resumoDivisoes[4].percReceita.toFixed(0)}%)
+                </button>
+              </div>
+            )}
+          </div>
+
           {/* CENTRAL GRÁFICA DE BI (4 GRÁFICOS INTERATIVOS) */}
           <FinanceiroGraficos
             lancamentosHistorico={lancamentosHistoricoEmpresa}
             lancamentosPeriodo={lancamentosPeriodo}
             lancamentosPeriodoComPendentes={lancamentosPeriodoTodosStatus}
             categorias={categorias}
+            clientes={clientes}
             regime={regime}
             mesEspecifico={filtroPeriodo.modo === 'mes_especifico' ? filtroPeriodo.mesAno : null}
           />
@@ -1211,6 +1350,25 @@ export default function FinanceiroClientView({
                     Pendentes
                   </button>
                 </div>
+
+                {/* Divisão de Receita */}
+                <select
+                  value={divisaoExtratoFiltro}
+                  onChange={e => {
+                    const v = e.target.value
+                    setDivisaoExtratoFiltro(v)
+                    if (v !== 'todas') setTipoFiltro('receita')
+                  }}
+                  className="input py-1.5 pr-7 text-xs bg-surface-elevated font-medium max-w-[185px]"
+                >
+                  <option value="todas">Divisão: Todas</option>
+                  {DIVISOES_RECEITA_OFICIAIS.map(d => (
+                    <option key={d.nome} value={d.nome}>
+                      {d.icone} {d.nome}
+                    </option>
+                  ))}
+                  <option value="Outras Receitas / Projetos">⚡ Outras / Projetos</option>
+                </select>
 
                 {/* Categoria */}
                 <select
@@ -1497,6 +1655,7 @@ export default function FinanceiroClientView({
           lancamentosPeriodo={lancamentosPeriodo}
           lancamentosPeriodoAnterior={lancamentosPeriodoAnterior}
           lancamentosHistoricoEmpresa={lancamentosHistoricoEmpresa}
+          clientes={clientes}
           periodoLabel={intervalo.label}
           periodoAnteriorLabel={intervalo.labelAnterior}
           regime={regime}

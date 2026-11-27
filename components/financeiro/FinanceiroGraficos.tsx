@@ -23,13 +23,15 @@ import { BarChart3, PieChart as PieIcon, Activity, Building2 } from 'lucide-reac
 import { formatCurrency } from '@/lib/utils'
 import {
   DISTINCT_CHART_PALETTE,
+  DIVISOES_RECEITA_OFICIAIS,
+  identificarDivisaoLancamento,
   MONTH_SHORT,
   getDataEfetiva,
   isLancamentoPago,
   isCustoDiretoOperacional,
   type RegimeContabil,
 } from '@/lib/financeiro-utils'
-import type { Lancamento, CategoriaFinanceiro } from '@/types'
+import type { Lancamento, CategoriaFinanceiro, Cliente } from '@/types'
 
 interface FinanceiroGraficosProps {
   /** Todos os lançamentos da empresa selecionada (sem corte de mês único, para alimentar o histórico 6/12m) */
@@ -39,6 +41,7 @@ interface FinanceiroGraficosProps {
   /** Todos os lançamentos (pagos + pendentes) dentro do período selecionado para projetar curva diária */
   lancamentosPeriodoComPendentes: Lancamento[]
   categorias: CategoriaFinanceiro[]
+  clientes?: Cliente[]
   regime: RegimeContabil
   mesEspecifico?: string | null // YYYY-MM quando o filtro está em um mês específico
 }
@@ -47,11 +50,12 @@ export default function FinanceiroGraficos({
   lancamentosHistorico,
   lancamentosPeriodo,
   lancamentosPeriodoComPendentes,
+  clientes = [],
   regime,
   mesEspecifico,
 }: FinanceiroGraficosProps) {
   const [horizonteHistorico, setHorizonteHistorico] = useState<6 | 12>(6)
-  const [tipoDonut, setTipoDonut] = useState<'despesa' | 'receita'>('despesa')
+  const [tipoDonut, setTipoDonut] = useState<'divisoes' | 'despesa' | 'receita'>('divisoes')
 
   // 1. Evolução Histórica Mensal (6 ou 12 meses — SEMPRE mostra o histórico real, independente do mês selecionado!)
   const monthlyData = useMemo(() => {
@@ -104,8 +108,41 @@ export default function FinanceiroGraficos({
     })
   }, [lancamentosHistorico, horizonteHistorico, regime, mesEspecifico])
 
-  // 2. Distribuição por Categoria (Despesas ou Receitas) com garantia de cores distintas
+  // 2. Distribuição por Divisão de Receita ou Categoria (Despesas / Receitas)
   const categoryData = useMemo(() => {
+    if (tipoDonut === 'divisoes') {
+      const cliMap = new Map<string, Cliente>()
+      clientes.forEach(c => cliMap.set(c.id, c))
+
+      const buckets: Record<string, { name: string; value: number; color: string }> = {}
+      DIVISOES_RECEITA_OFICIAIS.forEach(d => {
+        buckets[d.nome] = { name: d.nome, value: 0, color: d.cor }
+      })
+      buckets['Outras Receitas / Projetos'] = {
+        name: 'Outras / Projetos',
+        value: 0,
+        color: '#8B5CF6',
+      }
+
+      let total = 0
+      lancamentosPeriodo
+        .filter(l => l.tipo === 'receita')
+        .forEach(l => {
+          const val = Number(l.valor || 0)
+          total += val
+          const div = identificarDivisaoLancamento(l, cliMap)
+          buckets[div].value += val
+        })
+
+      return Object.values(buckets)
+        .filter(b => b.value > 0)
+        .sort((a, b) => b.value - a.value)
+        .map(b => ({
+          ...b,
+          perc: total > 0 ? (b.value / total) * 100 : 0,
+        }))
+    }
+
     const map: Record<string, { name: string; value: number; rawColor?: string }> = {}
     let total = 0
 
@@ -137,7 +174,7 @@ export default function FinanceiroGraficos({
         color,
       }
     })
-  }, [lancamentosPeriodo, tipoDonut])
+  }, [lancamentosPeriodo, tipoDonut, clientes])
 
   // 3. Curva de Caixa Acumulada (Diária quando em mês específico, ou Mensal Acumulada em períodos longos)
   const cumulativeCurveData = useMemo(() => {
@@ -339,12 +376,23 @@ export default function FinanceiroGraficos({
                 <PieIcon size={15} />
               </div>
               <div>
-                <h3 className="font-display text-sm font-bold text-text-primary">Mix por Categoria</h3>
+                <h3 className="font-display text-sm font-bold text-text-primary">
+                  {tipoDonut === 'divisoes' ? 'Mix por Divisão' : 'Mix por Categoria'}
+                </h3>
                 <p className="text-[11px] text-text-secondary">Participação no período ativo</p>
               </div>
             </div>
 
             <div className="flex items-center p-0.5 bg-surface-elevated rounded-lg border border-border text-[10px]">
+              <button
+                type="button"
+                onClick={() => setTipoDonut('divisoes')}
+                className={`py-1 px-2 rounded font-bold transition-all ${
+                  tipoDonut === 'divisoes' ? 'bg-gold text-black' : 'text-text-secondary hover:text-text-primary'
+                }`}
+              >
+                Divisões
+              </button>
               <button
                 type="button"
                 onClick={() => setTipoDonut('despesa')}
@@ -361,7 +409,7 @@ export default function FinanceiroGraficos({
                   tipoDonut === 'receita' ? 'bg-success text-black' : 'text-text-secondary hover:text-text-primary'
                 }`}
               >
-                Receitas
+                Categorias
               </button>
             </div>
           </div>

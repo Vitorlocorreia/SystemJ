@@ -19,14 +19,16 @@ import {
   MONTH_SHORT,
   getDataEfetiva,
   isLancamentoPago,
+  DIVISOES_RECEITA_OFICIAIS,
   type RegimeContabil,
 } from '@/lib/financeiro-utils'
-import type { Lancamento } from '@/types'
+import type { Lancamento, Cliente } from '@/types'
 
 interface FinanceiroDREProps {
   lancamentosPeriodo: Lancamento[]
   lancamentosPeriodoAnterior: Lancamento[]
   lancamentosHistoricoEmpresa: Lancamento[]
+  clientes?: Cliente[]
   periodoLabel: string
   periodoAnteriorLabel: string
   regime: RegimeContabil
@@ -36,6 +38,7 @@ export default function FinanceiroDRE({
   lancamentosPeriodo,
   lancamentosPeriodoAnterior,
   lancamentosHistoricoEmpresa,
+  clientes = [],
   periodoLabel,
   periodoAnteriorLabel,
   regime,
@@ -51,8 +54,8 @@ export default function FinanceiroDRE({
     setExpandedCodes(prev => ({ ...prev, [code]: !prev[code] }))
   }
 
-  const dreAtual = useMemo(() => calcularDRE(lancamentosPeriodo), [lancamentosPeriodo])
-  const dreAnterior = useMemo(() => calcularDRE(lancamentosPeriodoAnterior), [lancamentosPeriodoAnterior])
+  const dreAtual = useMemo(() => calcularDRE(lancamentosPeriodo, clientes), [lancamentosPeriodo, clientes])
+  const dreAnterior = useMemo(() => calcularDRE(lancamentosPeriodoAnterior, clientes), [lancamentosPeriodoAnterior, clientes])
 
   // Ponto de Equilíbrio Contábil (Break-Even = Despesas Fixas / Índice de Margem de Contribuição)
   const breakEven = useMemo(() => {
@@ -96,12 +99,12 @@ export default function FinanceiroDRE({
     const dres = cols.map(c => ({
       key: c.key,
       label: c.label,
-      dre: calcularDRE(c.lancs),
+      dre: calcularDRE(c.lancs, clientes),
     }))
 
-    const acumulado = calcularDRE(cols.flatMap(c => c.lancs))
+    const acumulado = calcularDRE(cols.flatMap(c => c.lancs), clientes)
     return { dres, acumulado }
-  }, [lancamentosHistoricoEmpresa, regime])
+  }, [lancamentosHistoricoEmpresa, regime, clientes])
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -321,29 +324,37 @@ export default function FinanceiroDRE({
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/70">
-                {/* Receita Recorrente */}
-                <tr className="hover:bg-surface-elevated/30">
-                  <td className="py-3 px-4 text-text-secondary pl-6">• Receita Recorrente (MRR)</td>
-                  {matrizMensal.dres.map(c => (
-                    <td key={c.key} className="py-3 px-3 text-right font-mono tabular-nums text-text-secondary">
-                      {formatCurrency(c.dre.receitaRecorrente)}
+                {/* Divisões Oficiais de Receita */}
+                {DIVISOES_RECEITA_OFICIAIS.map(div => (
+                  <tr key={div.nome} className="hover:bg-surface-elevated/30">
+                    <td className="py-2.5 px-4 text-text-secondary pl-6 flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: div.cor }} />
+                      <span>{div.icone} {div.nome}</span>
                     </td>
-                  ))}
-                  <td className="py-3 px-4 text-right font-mono font-semibold bg-surface-elevated/50 tabular-nums">
-                    {formatCurrency(matrizMensal.acumulado.receitaRecorrente)}
-                  </td>
-                </tr>
+                    {matrizMensal.dres.map(c => (
+                      <td key={c.key} className="py-2.5 px-3 text-right font-mono tabular-nums text-text-secondary">
+                        {formatCurrency(c.dre.receitaPorDivisao[div.nome] || 0)}
+                      </td>
+                    ))}
+                    <td className="py-2.5 px-4 text-right font-mono font-semibold bg-surface-elevated/50 tabular-nums">
+                      {formatCurrency(matrizMensal.acumulado.receitaPorDivisao[div.nome] || 0)}
+                    </td>
+                  </tr>
+                ))}
 
-                {/* Receita Avulsa */}
+                {/* Outras Receitas / Projetos Extras */}
                 <tr className="hover:bg-surface-elevated/30">
-                  <td className="py-3 px-4 text-text-secondary pl-6">• Projetos & Taxas Extras</td>
+                  <td className="py-2.5 px-4 text-text-secondary pl-6 flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full shrink-0 bg-purple-500" />
+                    <span>⚡ Outras Receitas & Projetos Extras</span>
+                  </td>
                   {matrizMensal.dres.map(c => (
-                    <td key={c.key} className="py-3 px-3 text-right font-mono tabular-nums text-text-secondary">
-                      {formatCurrency(c.dre.receitaAvulsa)}
+                    <td key={c.key} className="py-2.5 px-3 text-right font-mono tabular-nums text-text-secondary">
+                      {formatCurrency(c.dre.receitaPorDivisao['Outras Receitas / Projetos'] || 0)}
                     </td>
                   ))}
-                  <td className="py-3 px-4 text-right font-mono font-semibold bg-surface-elevated/50 tabular-nums">
-                    {formatCurrency(matrizMensal.acumulado.receitaAvulsa)}
+                  <td className="py-2.5 px-4 text-right font-mono font-semibold bg-surface-elevated/50 tabular-nums">
+                    {formatCurrency(matrizMensal.acumulado.receitaPorDivisao['Outras Receitas / Projetos'] || 0)}
                   </td>
                 </tr>
 

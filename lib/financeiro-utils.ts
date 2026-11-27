@@ -2,6 +2,176 @@ import type { Lancamento, CategoriaFinanceiro, Cliente, Projeto, Cobranca, Empre
 
 export type RegimeContabil = 'caixa' | 'competencia'
 
+export type DivisaoReceitaNome =
+  | 'Gestão de Tráfego'
+  | 'Gestão de Redes Sociais'
+  | 'Gestão de Mídias'
+  | 'Gestão de Atletas'
+
+export const DIVISOES_RECEITA_OFICIAIS: {
+  nome: DivisaoReceitaNome
+  cor: string
+  icone: string
+  curto: string
+}[] = [
+  { nome: 'Gestão de Tráfego', cor: '#3B82F6', icone: '📈', curto: 'Tráfego' },
+  { nome: 'Gestão de Redes Sociais', cor: '#C9A84C', icone: '📱', curto: 'Redes Sociais' },
+  { nome: 'Gestão de Mídias', cor: '#06B6D4', icone: '🎬', curto: 'Mídias' },
+  { nome: 'Gestão de Atletas', cor: '#10B981', icone: '🏃', curto: 'Atletas' },
+]
+
+function normalizarTexto(s?: string | null): string {
+  if (!s) return ''
+  return s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+}
+
+export function matchDivisaoOficial(texto?: string | null): DivisaoReceitaNome | null {
+  const n = normalizarTexto(texto)
+  if (!n) return null
+  if (n.includes('trafego')) return 'Gestão de Tráfego'
+  if (n.includes('redes sociais') || n.includes('rede social')) return 'Gestão de Redes Sociais'
+  if (n.includes('gestao de midia') || n === 'midias' || n === 'midia') return 'Gestão de Mídias'
+  if (n.includes('atleta')) return 'Gestão de Atletas'
+  return null
+}
+
+/**
+ * Extrai o segmento comercial limpo e a Divisão de Receita de um cliente
+ * (suportando tanto coluna dedicada `divisao_receita` quanto fallback embutido em `segmento`).
+ */
+export function extrairDivisaoDoCliente(cliente?: Partial<Cliente> | null): {
+  divisao: DivisaoReceitaNome | null
+  segmentoLimpo: string
+} {
+  if (!cliente) return { divisao: null, segmentoLimpo: '' }
+  const rawSeg = cliente.segmento || ''
+
+  // Tag explícita [DIV:...] caso coluna divisao_receita ainda não exista no banco
+  const tagMatch = rawSeg.match(/\[DIV:([^\]]+)\]/i)
+  const segSemTag = rawSeg.replace(/\s*\[DIV:[^\]]+\]/gi, '').trim()
+
+  const divCol = matchDivisaoOficial((cliente as any).divisao_receita)
+  if (divCol) return { divisao: divCol, segmentoLimpo: segSemTag }
+
+  if (tagMatch?.[1]) {
+    const divTag = matchDivisaoOficial(tagMatch[1])
+    if (divTag) return { divisao: divTag, segmentoLimpo: segSemTag }
+  }
+
+  const divSeg = matchDivisaoOficial(segSemTag)
+  return { divisao: divSeg, segmentoLimpo: segSemTag }
+}
+
+export function empacotarDivisaoNoSegmento(
+  segmentoOriginal: string | null | undefined,
+  divisao: DivisaoReceitaNome | '' | null
+): string | null {
+  const base = (segmentoOriginal || '').replace(/\s*\[DIV:[^\]]+\]/gi, '').trim()
+  if (!divisao) return base || null
+  return base ? `${base} [DIV:${divisao}]` : `[DIV:${divisao}]`
+}
+
+/**
+ * Identifica a qual Divisão de Receita pertence um lançamento de receita.
+ */
+export function identificarDivisaoLancamento(
+  l: Lancamento,
+  clientesMap?: Map<string, Cliente>
+): DivisaoReceitaNome | 'Outras Receitas / Projetos' {
+  const fromCat = matchDivisaoOficial(l.categoria?.nome)
+  if (fromCat) return fromCat
+
+  if (l.cliente_id && clientesMap?.has(l.cliente_id)) {
+    const cli = clientesMap.get(l.cliente_id)!
+    const { divisao } = extrairDivisaoDoCliente(cli)
+    // Se for recebimento contratual/mensalidade do cliente, herda a divisão do contrato dele
+    if (divisao && (l.cobranca_id || /mensalidade/i.test(l.descricao || ''))) {
+      return divisao
+    }
+  }
+
+  return 'Outras Receitas / Projetos'
+}
+
+export interface ResumoDivisaoItem {
+  nome: DivisaoReceitaNome | 'Outras Receitas / Projetos'
+  cor: string
+  icone: string
+  receitaPeriodo: number
+  percReceita: number
+  mrrContratado: number
+  qtdContratos: number
+  qtdLancamentos: number
+  categoriaId?: string
+}
+
+export function calcularResumoDivisoesReceita(
+  lancamentosPeriodo: Lancamento[],
+  clientes: Cliente[],
+  categorias: CategoriaFinanceiro[],
+  empresaFiltro: string
+): ResumoDivisaoItem[] {
+  const cliMap = new Map<string, Cliente>()
+  clientes.forEach(c => cliMap.set(c.id, c))
+
+  const recLancs = lancamentosPeriodo.filter(l => l.tipo === 'receita' && l.status !== 'cancelado')
+  const totalReceita = recLancs.reduce((s, l) => s + Number(l.valor || 0), 0)
+
+  const buckets = new Map<string, ResumoDivisaoItem>()
+  DIVISOES_RECEITA_OFICIAIS.forEach(d => {
+    const cat = categorias.find(c => c.tipo === 'receita' && matchDivisaoOficial(c.nome) === d.nome)
+    buckets.set(d.nome, {
+      nome: d.nome,
+      cor: d.cor,
+      icone: d.icone,
+      receitaPeriodo: 0,
+      percReceita: 0,
+      mrrContratado: 0,
+      qtdContratos: 0,
+      qtdLancamentos: 0,
+      categoriaId: cat?.id,
+    })
+  })
+
+  buckets.set('Outras Receitas / Projetos', {
+    nome: 'Outras Receitas / Projetos',
+    cor: '#8B5CF6',
+    icone: '⚡',
+    receitaPeriodo: 0,
+    percReceita: 0,
+    mrrContratado: 0,
+    qtdContratos: 0,
+    qtdLancamentos: 0,
+  })
+
+  recLancs.forEach(l => {
+    const div = identificarDivisaoLancamento(l, cliMap)
+    const item = buckets.get(div)!
+    item.receitaPeriodo += Number(l.valor || 0)
+    item.qtdLancamentos += 1
+  })
+
+  clientes.forEach(c => {
+    if (c.status !== 'ativo' || !c.valor_contrato || c.valor_contrato <= 0) return
+    const emp = c.empresa || 'jota_esportivo'
+    if (empresaFiltro !== 'todos' && emp !== empresaFiltro) return
+    const { divisao } = extrairDivisaoDoCliente(c)
+    const key = divisao || 'Outras Receitas / Projetos'
+    const item = buckets.get(key)!
+    item.mrrContratado += Number(c.valor_contrato || 0)
+    item.qtdContratos += 1
+  })
+
+  return Array.from(buckets.values()).map(item => ({
+    ...item,
+    percReceita: totalReceita > 0 ? (item.receitaPeriodo / totalReceita) * 100 : 0,
+  }))
+}
+
 export type ModoPeriodo =
   | 'mes_especifico'
   | 'trimestre'
@@ -303,6 +473,7 @@ export interface DREResumo {
   receitaRecorrente: number
   receitaAvulsa: number
   receitaBruta: number
+  receitaPorDivisao: Record<string, number>
   custosDiretos: number
   margemContribuicao: number
   margemContribuicaoPerc: number
@@ -312,22 +483,30 @@ export interface DREResumo {
   linhas: DRELinha[]
 }
 
-export function calcularDRE(lancamentos: Lancamento[]): DREResumo {
+export function calcularDRE(lancamentos: Lancamento[], clientes?: Cliente[]): DREResumo {
+  const cliMap = new Map<string, Cliente>()
+  ;(clientes || []).forEach(c => cliMap.set(c.id, c))
+
   const receitas = lancamentos.filter(l => l.tipo === 'receita')
   const despesas = lancamentos.filter(l => l.tipo === 'despesa')
 
   let receitaRecorrente = 0
   let receitaAvulsa = 0
-  const mapRecCat: Record<string, { nome: string; valor: number; cor?: string }> = {}
+  const receitaPorDivisao: Record<string, number> = {
+    'Gestão de Tráfego': 0,
+    'Gestão de Redes Sociais': 0,
+    'Gestão de Mídias': 0,
+    'Gestão de Atletas': 0,
+    'Outras Receitas / Projetos': 0,
+  }
 
   receitas.forEach(r => {
     const val = Number(r.valor || 0)
     if (isReceitaRecorrente(r)) receitaRecorrente += val
     else receitaAvulsa += val
 
-    const cName = r.categoria?.nome || 'Outras Receitas'
-    if (!mapRecCat[cName]) mapRecCat[cName] = { nome: cName, valor: 0, cor: r.categoria?.cor }
-    mapRecCat[cName].valor += val
+    const div = identificarDivisaoLancamento(r, cliMap)
+    receitaPorDivisao[div] = (receitaPorDivisao[div] || 0) + val
   })
 
   const receitaBruta = receitaRecorrente + receitaAvulsa
@@ -357,18 +536,34 @@ export function calcularDRE(lancamentos: Lancamento[]): DREResumo {
   const resultadoLiquido = margemContribuicao - despesasFixasEOpex
   const margemLiquidaPerc = pct(resultadoLiquido)
 
+  const subitensReceita = [
+    ...DIVISOES_RECEITA_OFICIAIS.map(d => ({
+      nome: `${d.icone} ${d.nome}`,
+      valor: receitaPorDivisao[d.nome] || 0,
+      percReceita: pct(receitaPorDivisao[d.nome] || 0),
+      cor: d.cor,
+    })),
+    ...(receitaPorDivisao['Outras Receitas / Projetos'] > 0
+      ? [
+          {
+            nome: '⚡ Outras Receitas & Projetos Extras',
+            valor: receitaPorDivisao['Outras Receitas / Projetos'],
+            percReceita: pct(receitaPorDivisao['Outras Receitas / Projetos']),
+            cor: '#8B5CF6',
+          },
+        ]
+      : []),
+  ]
+
   const linhas: DRELinha[] = [
     {
       codigo: '1',
-      titulo: '(+) Receita Operacional Bruta',
+      titulo: '(+) Receita Operacional Bruta (por Divisão)',
       valor: receitaBruta,
       percReceita: receitaBruta > 0 ? 100 : 0,
       tipo: 'receita',
       destaque: true,
-      subitens: [
-        { nome: 'Contratos Recorrentes & Mensalidades (MRR)', valor: receitaRecorrente, percReceita: pct(receitaRecorrente), cor: '#10B981' },
-        { nome: 'Projetos Avulsos, Sistemas & Taxas Extras', valor: receitaAvulsa, percReceita: pct(receitaAvulsa), cor: '#06B6D4' },
-      ].filter(s => s.valor > 0)
+      subitens: subitensReceita,
     },
     {
       codigo: '2',
@@ -412,6 +607,7 @@ export function calcularDRE(lancamentos: Lancamento[]): DREResumo {
     receitaRecorrente,
     receitaAvulsa,
     receitaBruta,
+    receitaPorDivisao,
     custosDiretos,
     margemContribuicao,
     margemContribuicaoPerc,
@@ -596,8 +792,9 @@ export async function sincronizarCobrancaComCaixa(params: {
   acao: 'pagar' | 'estornar'
   valorSessao?: number
   dataPagamento?: string
+  divisaoReceita?: string | null
 }): Promise<{ lancamentoSalvo?: Lancamento | null; lancamentoRemovidoCobrancaId?: string | null }> {
-  const { supabase, cobranca, cliente, categorias, currentUserId, acao, dataPagamento } = params
+  const { supabase, cobranca, cliente, categorias, currentUserId, acao, dataPagamento, divisaoReceita } = params
 
   if (acao === 'estornar') {
     const { error } = await supabase
@@ -610,8 +807,14 @@ export async function sincronizarCobrancaComCaixa(params: {
     return {}
   }
 
-  // Encontrar categoria padrão para contratos (Assessoria de Marketing ou primeira categoria de receita)
+  // Resolver categoria com base na Divisão de Receita do contrato (ou escolha no modal)
+  const divisaoAlvo = matchDivisaoOficial(divisaoReceita) || extrairDivisaoDoCliente(cliente).divisao
+  const catDivisao = divisaoAlvo
+    ? categorias.find(c => c.tipo === 'receita' && matchDivisaoOficial(c.nome) === divisaoAlvo)
+    : null
+
   const catMrr =
+    catDivisao ||
     categorias.find(c => c.tipo === 'receita' && /assessoria|contrato|mensalidade/i.test(c.nome)) ||
     categorias.find(c => c.tipo === 'receita') ||
     null

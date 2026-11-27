@@ -4,7 +4,12 @@ import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
 import { X, DollarSign, Calendar, Tag, User, Briefcase, Building2, Link as LinkIcon } from 'lucide-react'
-import { parseCurrencyBR } from '@/lib/financeiro-utils'
+import {
+  parseCurrencyBR,
+  DIVISOES_RECEITA_OFICIAIS,
+  matchDivisaoOficial,
+  extrairDivisaoDoCliente,
+} from '@/lib/financeiro-utils'
 import type { CategoriaFinanceiro, ClientePublico, Projeto, Lancamento, EmpresaGrupo } from '@/types'
 
 interface LancamentoModalProps {
@@ -365,26 +370,95 @@ export default function LancamentoModal({
             />
           </div>
 
-          {/* Categoria */}
-          <div>
-            <label className="label mb-1 flex items-center gap-1.5">
-              <Tag size={13} className="text-text-secondary" />
-              <span>Categoria *</span>
-            </label>
-            <select
-              required
-              value={categoriaId}
-              onChange={e => setCategoriaId(e.target.value)}
-              className="input text-sm"
-            >
-              <option value="">Selecione uma categoria...</option>
-              {filteredCategorias.map(c => (
-                <option key={c.id} value={c.id}>
-                  {c.nome}
-                </option>
-              ))}
-            </select>
-          </div>
+          {/* Divisão de Receita / Categoria */}
+          {tipo === 'receita' ? (
+            <div className="space-y-2.5">
+              <div>
+                <label className="label mb-1.5 flex items-center justify-between">
+                  <span className="flex items-center gap-1.5">
+                    <Tag size={13} className="text-gold" />
+                    <span>Divisão Principal da Receita *</span>
+                  </span>
+                  <span className="text-[10px] text-text-secondary">Atalho rápido</span>
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  {DIVISOES_RECEITA_OFICIAIS.map(div => {
+                    const catMatch = filteredCategorias.find(c => matchDivisaoOficial(c.nome) === div.nome)
+                    const isSelected = Boolean(catMatch && categoriaId === catMatch.id)
+                    return (
+                      <button
+                        key={div.nome}
+                        type="button"
+                        onClick={() => {
+                          if (catMatch) setCategoriaId(catMatch.id)
+                        }}
+                        className={`py-2 px-2.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-all text-left ${
+                          isSelected
+                            ? 'border-gold bg-gold-muted text-gold font-bold shadow-gold-glow'
+                            : 'border-border bg-surface-elevated text-text-secondary hover:text-text-primary'
+                        }`}
+                      >
+                        <span>{div.icone}</span>
+                        <span className="truncate">{div.nome}</span>
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <label className="label mb-1 text-[11px] text-text-secondary">
+                  Ou selecione outra categoria de receita (Projetos Extras / Avulsos) *
+                </label>
+                <select
+                  required
+                  value={categoriaId}
+                  onChange={e => setCategoriaId(e.target.value)}
+                  className="input text-sm"
+                >
+                  <option value="">Selecione a divisão ou categoria...</option>
+                  <optgroup label="Divisões Principais de Receita">
+                    {filteredCategorias
+                      .filter(c => Boolean(matchDivisaoOficial(c.nome)))
+                      .map(c => (
+                        <option key={c.id} value={c.id}>
+                          {c.nome}
+                        </option>
+                      ))}
+                  </optgroup>
+                  <optgroup label="Projetos Extras & Outras Receitas">
+                    {filteredCategorias
+                      .filter(c => !matchDivisaoOficial(c.nome))
+                      .map(c => (
+                        <option key={c.id} value={c.id}>
+                          {c.nome}
+                        </option>
+                      ))}
+                  </optgroup>
+                </select>
+              </div>
+            </div>
+          ) : (
+            <div>
+              <label className="label mb-1 flex items-center gap-1.5">
+                <Tag size={13} className="text-text-secondary" />
+                <span>Categoria de Despesa *</span>
+              </label>
+              <select
+                required
+                value={categoriaId}
+                onChange={e => setCategoriaId(e.target.value)}
+                className="input text-sm"
+              >
+                <option value="">Selecione uma categoria...</option>
+                {filteredCategorias.map(c => (
+                  <option key={c.id} value={c.id}>
+                    {c.nome}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           {/* Cliente e Projeto */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -395,7 +469,18 @@ export default function LancamentoModal({
               </label>
               <select
                 value={clienteId}
-                onChange={e => setClienteId(e.target.value)}
+                onChange={e => {
+                  const cid = e.target.value
+                  setClienteId(cid)
+                  if (tipo === 'receita' && cid && !categoriaId) {
+                    const cli = clientes.find(x => x.id === cid)
+                    const { divisao } = extrairDivisaoDoCliente(cli as any)
+                    if (divisao) {
+                      const catMatch = filteredCategorias.find(c => matchDivisaoOficial(c.nome) === divisao)
+                      if (catMatch) setCategoriaId(catMatch.id)
+                    }
+                  }
+                }}
                 className="input text-xs"
               >
                 <option value="">Nenhum cliente vinculado</option>

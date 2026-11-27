@@ -24,7 +24,14 @@ import {
   RotateCcw
 } from 'lucide-react'
 import { formatCurrency } from '@/lib/utils'
-import { parseCurrencyBR, sincronizarCobrancaComCaixa } from '@/lib/financeiro-utils'
+import {
+  parseCurrencyBR,
+  sincronizarCobrancaComCaixa,
+  DIVISOES_RECEITA_OFICIAIS,
+  extrairDivisaoDoCliente,
+  empacotarDivisaoNoSegmento,
+  type DivisaoReceitaNome,
+} from '@/lib/financeiro-utils'
 import type { Cliente, Projeto, EmpresaGrupo, Cobranca, Lancamento, CategoriaFinanceiro } from '@/types'
 
 interface FinanceiroContratosProps {
@@ -64,6 +71,7 @@ export default function FinanceiroContratos({
   const [activeSubTab, setActiveSubTab] = useState<'mensalidades' | 'contratos'>('mensalidades')
   const [searchTerm, setSearchTerm] = useState('')
   const [statusFiltro, setStatusFiltro] = useState<'todos' | 'ativo' | 'prospecto' | 'inativo'>('todos')
+  const [divisaoFiltro, setDivisaoFiltro] = useState<'todas' | DivisaoReceitaNome>('todas')
   
   // Controle de Mês de Referência (padrão: mês atual)
   const [dataReferencia, setDataReferencia] = useState(() => {
@@ -76,6 +84,7 @@ export default function FinanceiroContratos({
   const [novoValorContrato, setNovoValorContrato] = useState('')
   const [novoStatus, setNovoStatus] = useState<Cliente['status']>('ativo')
   const [novaEmpresa, setNovaEmpresa] = useState<EmpresaGrupo>('jota_esportivo')
+  const [novaDivisaoReceita, setNovaDivisaoReceita] = useState<DivisaoReceitaNome | ''>('')
   const [novaDataInicio, setNovaDataInicio] = useState('')
   const [novaDataFim, setNovaDataFim] = useState('')
   const [contratoContinuo, setContratoContinuo] = useState(true)
@@ -91,6 +100,7 @@ export default function FinanceiroContratos({
   const [valorPagoInput, setValorPagoInput] = useState('')
   const [dataPagamentoInput, setDataPagamentoInput] = useState(() => new Date().toISOString().slice(0, 10))
   const [formaPagamentoInput, setFormaPagamentoInput] = useState('PIX')
+  const [divisaoPagamento, setDivisaoPagamento] = useState<DivisaoReceitaNome | ''>('')
   const [observacaoPagamento, setObservacaoPagamento] = useState('')
   const [lancarNoCaixa, setLancarNoCaixa] = useState(true)
   const [savingPagamento, setSavingPagamento] = useState(false)
@@ -110,20 +120,25 @@ export default function FinanceiroContratos({
     setDataReferencia(prev => new Date(prev.getFullYear(), prev.getMonth() + offset, 1))
   }
 
-  // Filtragem de clientes por empresa global e busca
+  // Filtragem de clientes por empresa global, busca e divisão de receita
   const clientesFiltrados = useMemo(() => {
     return clientes.filter(c => {
-      const matchSearch = c.nome.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          (c.segmento && c.segmento.toLowerCase().includes(searchTerm.toLowerCase()))
-      
+      const { divisao, segmentoLimpo } = extrairDivisaoDoCliente(c)
+      const matchSearch =
+        c.nome.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (segmentoLimpo && segmentoLimpo.toLowerCase().includes(searchTerm.toLowerCase())) ||
+        (divisao && divisao.toLowerCase().includes(searchTerm.toLowerCase()))
+
       const matchStatus = statusFiltro === 'todos' || c.status === statusFiltro
 
-      const matchEmpresa = filtroEmpresaGlobal === 'todos' ||
-                           (c.empresa || 'jota_esportivo') === filtroEmpresaGlobal
+      const matchEmpresa =
+        filtroEmpresaGlobal === 'todos' || (c.empresa || 'jota_esportivo') === filtroEmpresaGlobal
 
-      return matchSearch && matchStatus && matchEmpresa
+      const matchDivisao = divisaoFiltro === 'todas' || divisao === divisaoFiltro
+
+      return matchSearch && matchStatus && matchEmpresa && matchDivisao
     })
-  }, [clientes, searchTerm, statusFiltro, filtroEmpresaGlobal])
+  }, [clientes, searchTerm, statusFiltro, filtroEmpresaGlobal, divisaoFiltro])
 
   // Lista de cobranças do mês de referência
   const cobrancasDoMes = useMemo(() => {
@@ -225,6 +240,8 @@ export default function FinanceiroContratos({
     setNovoValorContrato(cliente.valor_contrato ? cliente.valor_contrato.toString() : '')
     setNovoStatus(cliente.status)
     setNovaEmpresa((cliente.empresa as EmpresaGrupo) || 'jota_esportivo')
+    const { divisao } = extrairDivisaoDoCliente(cliente)
+    setNovaDivisaoReceita(divisao || '')
     setNovaDataInicio(cliente.data_inicio_contrato || new Date().toISOString().slice(0, 10))
     setNovaDataFim(cliente.data_fim_contrato || '')
     setContratoContinuo(!cliente.data_fim_contrato)
@@ -232,34 +249,51 @@ export default function FinanceiroContratos({
     setNovaFormaPagamento(cliente.forma_pagamento || 'PIX')
   }
 
-  // Salvar contrato
+  // Salvar contrato (com suporte automático à coluna divisao_receita ou fallback transparente)
   async function handleSalvarContrato(e: React.FormEvent) {
     e.preventDefault()
     if (!clienteEditando) return
 
     setSavingContrato(true)
-    const supabase = createClient()
+    const supabase = createClient() as any
     const valorNum = novoValorContrato ? parseCurrencyBR(novoValorContrato) : null
+    const basePayload = {
+      valor_contrato: valorNum,
+      status: novoStatus,
+      empresa: novaEmpresa,
+      segmento: empacotarDivisaoNoSegmento(clienteEditando.segmento, novaDivisaoReceita),
+      data_inicio_contrato: novaDataInicio || null,
+      data_fim_contrato: contratoContinuo ? null : (novaDataFim || null),
+      dia_vencimento: novoDiaVencimento,
+      forma_pagamento: novaFormaPagamento,
+    }
 
     try {
-      const { data, error } = await supabase
+      let { data, error } = await supabase
         .from('clientes')
         .update({
-          valor_contrato: valorNum,
-          status: novoStatus,
-          empresa: novaEmpresa,
-          data_inicio_contrato: novaDataInicio || null,
-          data_fim_contrato: contratoContinuo ? null : (novaDataFim || null),
-          dia_vencimento: novoDiaVencimento,
-          forma_pagamento: novaFormaPagamento
+          ...basePayload,
+          divisao_receita: novaDivisaoReceita || null,
         })
         .eq('id', clienteEditando.id)
         .select('*')
         .single()
 
+      // Fallback automático caso a coluna opcional `divisao_receita` ainda não tenha sido criada no banco
+      if (error && /divisao_receita/i.test(error.message || '')) {
+        const retry = await supabase
+          .from('clientes')
+          .update(basePayload)
+          .eq('id', clienteEditando.id)
+          .select('*')
+          .single()
+        data = retry.data
+        error = retry.error
+      }
+
       if (error) throw error
 
-      toast.success('Contrato e vigência atualizados com sucesso!')
+      toast.success('Contrato, vigência e divisão de receita atualizados!')
       onClientesChange(clientes.map(c => c.id === clienteEditando.id ? data : c))
       setClienteEditando(null)
     } catch (err: any) {
@@ -282,11 +316,13 @@ export default function FinanceiroContratos({
 
     // Preenche por padrão como Pago Integral (ou valor total do contrato)
     const valorInicialInput = cobrancaExistente && jaPago > 0 ? jaPago.toString() : (restante > 0 ? restante.toString() : valorMensal.toString())
+    const { divisao } = extrairDivisaoDoCliente(cliente)
 
     setTipoPagamento('integral')
     setValorPagoInput(valorInicialInput)
     setDataPagamentoInput(cobrancaExistente?.data_pagamento ? cobrancaExistente.data_pagamento.slice(0, 10) : new Date().toISOString().slice(0, 10))
     setFormaPagamentoInput(cliente.forma_pagamento || 'PIX')
+    setDivisaoPagamento(divisao || '')
     setObservacaoPagamento(cobrancaExistente?.observacao || '')
     setLancarNoCaixa(true)
     setModalPagamentoAberto(true)
@@ -418,6 +454,7 @@ export default function FinanceiroContratos({
           acao: 'pagar',
           valorSessao: valorPagoSessao,
           dataPagamento: dataPagamentoInput,
+          divisaoReceita: divisaoPagamento || null,
         })
         if (syncRes.lancamentoSalvo) {
           if (onLancamentoSynced) onLancamentoSynced(syncRes.lancamentoSalvo)
@@ -597,16 +634,31 @@ export default function FinanceiroContratos({
                 </p>
               </div>
 
-              {/* Busca */}
-              <div className="relative min-w-[220px]">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" size={13} />
-                <input
-                  type="text"
-                  placeholder="Filtrar por cliente..."
-                  value={searchTerm}
-                  onChange={e => setSearchTerm(e.target.value)}
-                  className="input pl-8 py-1.5 text-xs w-full"
-                />
+              {/* Busca + Filtro Divisão */}
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  value={divisaoFiltro}
+                  onChange={e => setDivisaoFiltro(e.target.value as any)}
+                  className="input py-1.5 pr-7 text-xs bg-surface font-medium"
+                >
+                  <option value="todas">Divisão: Todas</option>
+                  {DIVISOES_RECEITA_OFICIAIS.map(d => (
+                    <option key={d.nome} value={d.nome}>
+                      {d.icone} {d.nome}
+                    </option>
+                  ))}
+                </select>
+
+                <div className="relative min-w-[200px]">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" size={13} />
+                  <input
+                    type="text"
+                    placeholder="Filtrar por cliente..."
+                    value={searchTerm}
+                    onChange={e => setSearchTerm(e.target.value)}
+                    className="input pl-8 py-1.5 text-xs w-full"
+                  />
+                </div>
               </div>
             </div>
 
@@ -673,17 +725,31 @@ export default function FinanceiroContratos({
                             </div>
                           </td>
 
-                          {/* Empresa */}
+                          {/* Empresa & Divisão */}
                           <td className="px-5 py-3.5">
-                            {emp === 'jota_tech' ? (
-                              <span className="badge border border-cyan-500/30 bg-cyan-500/10 text-cyan-400 text-[10px]">
-                                💻 Jota Tech
-                              </span>
-                            ) : (
-                              <span className="badge border border-gold/30 bg-gold-muted text-gold text-[10px]">
-                                ⚽ Jota Esportivo
-                              </span>
-                            )}
+                            <div className="flex flex-col items-start gap-1">
+                              {emp === 'jota_tech' ? (
+                                <span className="badge border border-cyan-500/30 bg-cyan-500/10 text-cyan-400 text-[10px]">
+                                  💻 Jota Tech
+                                </span>
+                              ) : (
+                                <span className="badge border border-gold/30 bg-gold-muted text-gold text-[10px]">
+                                  ⚽ Jota Esportivo
+                                </span>
+                              )}
+                              {(() => {
+                                const { divisao } = extrairDivisaoDoCliente(cliente)
+                                const meta = DIVISOES_RECEITA_OFICIAIS.find(x => x.nome === divisao)
+                                return meta ? (
+                                  <span
+                                    className="text-[10px] font-semibold px-1.5 py-0.5 rounded border border-border bg-surface-elevated"
+                                    style={{ color: meta.cor }}
+                                  >
+                                    {meta.icone} {meta.curto}
+                                  </span>
+                                ) : null
+                              })()}
+                            </div>
                           </td>
 
                           {/* Vencimento */}
@@ -805,6 +871,19 @@ export default function FinanceiroContratos({
                   Prospectos ({clientes.filter(c => c.status === 'prospecto').length})
                 </button>
               </div>
+
+              <select
+                value={divisaoFiltro}
+                onChange={e => setDivisaoFiltro(e.target.value as any)}
+                className="input py-1.5 pr-7 text-xs bg-surface-elevated font-medium"
+              >
+                <option value="todas">Divisão: Todas</option>
+                {DIVISOES_RECEITA_OFICIAIS.map(d => (
+                  <option key={d.nome} value={d.nome}>
+                    {d.icone} {d.nome}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
@@ -842,7 +921,20 @@ export default function FinanceiroContratos({
                         <td className="px-5 py-3.5">
                           <div className="flex flex-col">
                             <span className="font-semibold text-text-primary text-sm">{c.nome}</span>
-                            <span className="text-[10px] text-text-secondary">{c.segmento || 'Sem segmento'}</span>
+                            {(() => {
+                              const { divisao, segmentoLimpo } = extrairDivisaoDoCliente(c)
+                              const meta = DIVISOES_RECEITA_OFICIAIS.find(x => x.nome === divisao)
+                              return (
+                                <span className="text-[10px] text-text-secondary flex items-center gap-1.5 mt-0.5">
+                                  <span>{segmentoLimpo || 'Sem segmento'}</span>
+                                  {meta && (
+                                    <strong style={{ color: meta.cor }}>
+                                      • {meta.icone} {meta.nome}
+                                    </strong>
+                                  )}
+                                </span>
+                              )
+                            })()}
                           </div>
                         </td>
 
@@ -1028,6 +1120,28 @@ export default function FinanceiroContratos({
                 </div>
               </div>
 
+              {/* Divisão de Receita ao Lançar no Caixa */}
+              <div>
+                <label className="label mb-1.5">Divisão da Receita *</label>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {DIVISOES_RECEITA_OFICIAIS.map(div => (
+                    <button
+                      key={div.nome}
+                      type="button"
+                      onClick={() => setDivisaoPagamento(div.nome)}
+                      className={`py-1.5 px-2.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-all text-left ${
+                        divisaoPagamento === div.nome
+                          ? 'border-gold bg-gold-muted text-gold font-bold'
+                          : 'border-border bg-surface text-text-secondary hover:text-text-primary'
+                      }`}
+                    >
+                      <span>{div.icone}</span>
+                      <span className="truncate">{div.curto}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               {/* Checkbox de Conciliação com Fluxo de Caixa */}
               <div className="p-3 bg-surface-elevated rounded-lg border border-border">
                 <label className="flex items-center gap-2 cursor-pointer text-xs">
@@ -1143,6 +1257,28 @@ export default function FinanceiroContratos({
                   >
                     💻 Jota Tech
                   </button>
+                </div>
+              </div>
+
+              {/* Divisão Principal da Receita do Contrato */}
+              <div>
+                <label className="label mb-1.5">Divisão Principal da Receita</label>
+                <div className="grid grid-cols-2 gap-2">
+                  {DIVISOES_RECEITA_OFICIAIS.map(div => (
+                    <button
+                      key={div.nome}
+                      type="button"
+                      onClick={() => setNovaDivisaoReceita(novaDivisaoReceita === div.nome ? '' : div.nome)}
+                      className={`py-2 px-2.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-all text-left ${
+                        novaDivisaoReceita === div.nome
+                          ? 'border-gold bg-gold-muted text-gold font-bold shadow-gold-glow'
+                          : 'border-border bg-surface text-text-secondary hover:text-text-primary'
+                      }`}
+                    >
+                      <span>{div.icone}</span>
+                      <span className="truncate">{div.nome}</span>
+                    </button>
+                  ))}
                 </div>
               </div>
 
