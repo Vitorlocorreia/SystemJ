@@ -103,7 +103,7 @@ export default function FinanceiroRentabilidade({
     <div className="space-y-6 animate-fade-in">
       {/* KPIs de Unit Economics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div className="card border-gold/30 shadow-gold-glow">
+        <div className="card border-brand/30">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-bold text-gold uppercase tracking-wider">Conta Mais Lucrativa</span>
             <Award size={16} className="text-gold" />
@@ -193,7 +193,7 @@ export default function FinanceiroRentabilidade({
                 <Legend verticalAlign="top" align="right" iconType="circle" wrapperStyle={{ fontSize: '11px', paddingBottom: '8px' }} />
                 <Bar dataKey="Receita" fill="#10B981" radius={[4, 4, 0, 0]} maxBarSize={28} />
                 <Bar dataKey="Custos Diretos" fill="#EF4444" radius={[4, 4, 0, 0]} maxBarSize={28} />
-                <Bar dataKey="Margem" fill="#C9A84C" radius={[4, 4, 0, 0]} maxBarSize={28} />
+                <Bar dataKey="Margem" fill="#3B82F6" radius={[4, 4, 0, 0]} maxBarSize={28} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -317,7 +317,7 @@ function ClientProfitRow({ item, isExp, onToggle, lancsDoCliente }: any) {
             <div>
               <span className="font-semibold text-text-primary text-xs block">{item.nome}</span>
               <span className="text-[10px] text-text-secondary">
-                {item.empresa === 'jota_tech' ? '💻 Jota Tech' : '⚽ Jota Esportivo'} • {item.qtdLancamentos} mov.
+                {item.empresa === 'jota_tech' ? 'Jota Tech' : 'Jota Esportivo'} • {item.qtdLancamentos} mov.
               </span>
             </div>
           </div>

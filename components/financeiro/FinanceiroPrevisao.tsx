@@ -244,7 +244,7 @@ export default function FinanceiroPrevisao({
                 type="button"
                 onClick={() => setHorizonteMeses(h)}
                 className={`py-1 px-2.5 rounded font-semibold transition-all ${
-                  horizonteMeses === h ? 'bg-gold text-black font-bold shadow-gold-glow' : 'text-text-secondary hover:text-text-primary'
+                  horizonteMeses === h ? 'bg-brand text-white font-medium' : 'text-text-secondary hover:text-text-primary'
                 }`}
               >
                 {h}m
@@ -269,7 +269,7 @@ export default function FinanceiroPrevisao({
           </p>
         </div>
 
-        <div className="card border-gold/30 shadow-gold-glow">
+        <div className="card border-brand/30">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-bold text-gold uppercase tracking-wider">
               {proximoMes?.labelCompleto} (+1 Mês)
@@ -338,7 +338,7 @@ export default function FinanceiroPrevisao({
               <ReferenceLine y={0} stroke="#444444" strokeDasharray="2 2" />
               <Tooltip content={<CustomTooltip />} />
               <Legend verticalAlign="top" align="right" iconType="circle" wrapperStyle={{ paddingBottom: '10px', fontSize: '11px' }} />
-              <Bar dataKey="Receita Projetada" fill="#C9A84C" radius={[4, 4, 0, 0]} maxBarSize={32} />
+              <Bar dataKey="Receita Projetada" fill="#3B82F6" radius={[4, 4, 0, 0]} maxBarSize={32} />
               <Bar dataKey="Custos Estimados" fill="#EF4444" radius={[4, 4, 0, 0]} maxBarSize={32} />
               <Line type="monotone" dataKey="Lucro Projetado" stroke="#06B6D4" strokeWidth={2.5} dot={{ r: 4, fill: '#06B6D4' }} />
             </ComposedChart>

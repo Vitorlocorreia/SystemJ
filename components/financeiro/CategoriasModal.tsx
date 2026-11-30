@@ -14,7 +14,7 @@ interface CategoriasModalProps {
 }
 
 const CORES_PALETA = [
-  '#C9A84C', // Dourado Jota
+  '#3B82F6', // Azul Institucional
   '#10B981', // Verde Esmeralda
   '#EF4444', // Vermelho Coral
   '#3B82F6', // Azul Royal
@@ -34,7 +34,7 @@ export default function CategoriasModal({
   const [loading, setLoading] = useState(false)
   const [abaAtiva, setAbaAtiva] = useState<'receita' | 'despesa'>('receita')
   const [novoNome, setNovoNome] = useState('')
-  const [novaCor, setNovaCor] = useState('#C9A84C')
+  const [novaCor, setNovaCor] = useState('#3B82F6')
   const [editandoId, setEditandoId] = useState<string | null>(null)
   const [editandoNome, setEditandoNome] = useState('')
   const [editandoCor, setEditandoCor] = useState('')
@@ -157,7 +157,7 @@ export default function CategoriasModal({
         <div className="flex border-b border-border bg-surface-elevated/50 px-6 pt-3">
           <button
             type="button"
-            onClick={() => { setAbaAtiva('receita'); setNovaCor('#C9A84C') }}
+            onClick={() => { setAbaAtiva('receita'); setNovaCor('#3B82F6') }}
             className={`pb-3 px-4 text-xs font-bold transition-all relative ${
               abaAtiva === 'receita'
                 ? 'text-success border-b-2 border-success'
@@ -267,7 +267,7 @@ export default function CategoriasModal({
                           <div className="flex items-center gap-2.5 min-w-0">
                             <span
                               className="w-3 h-3 rounded-full shrink-0 shadow-sm"
-                              style={{ backgroundColor: c.cor || '#C9A84C' }}
+                              style={{ backgroundColor: c.cor || '#3B82F6' }}
                             />
                             <span className="font-medium text-text-primary truncate">{c.nome}</span>
                           </div>
@@ -277,7 +277,7 @@ export default function CategoriasModal({
                               onClick={() => {
                                 setEditandoId(c.id)
                                 setEditandoNome(c.nome)
-                                setEditandoCor(c.cor || '#C9A84C')
+                                setEditandoCor(c.cor || '#3B82F6')
                               }}
                               className="p-1.5 text-text-secondary hover:text-text-primary rounded-lg hover:bg-surface transition-colors"
                               title="Editar"

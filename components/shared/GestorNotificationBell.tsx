@@ -278,49 +278,43 @@ export default function GestorNotificationBell() {
         }}
         aria-label="Notificações de Gestão"
         title={totalUrgente > 0 ? `Existem ${totalUrgente} pendências urgentes para você` : 'Notificações de Gestão'}
-        className={`relative p-2 rounded-xl transition-all duration-150 flex items-center justify-center ${
+        className={`relative p-2 rounded-md transition-colors duration-150 flex items-center justify-center border ${
           isOpen
-            ? 'bg-surface-elevated text-gold border border-gold/40 shadow-gold-glow'
+            ? 'bg-surface-elevated text-text-primary border-brand/40'
             : totalUrgente > 0
-            ? 'bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 border border-amber-500/30'
-            : 'text-text-secondary hover:text-text-primary hover:bg-surface-elevated'
+            ? 'bg-surface-elevated text-text-primary hover:border-text-secondary/40 border-border'
+            : 'border-transparent text-text-secondary hover:text-text-primary hover:bg-surface-elevated'
         }`}
       >
-        <Bell
-          size={19}
-          className={`${
-            totalUrgente > 0 ? 'text-amber-400' : ''
-          }`}
-        />
+        <Bell size={17} />
 
-        {/* Badge Numérico com Efeito Pulsante */}
+        {/* Indicador Numérico Sóbrio */}
         {totalUrgente > 0 && (
-          <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-danger text-white text-[9px] font-black leading-none shadow-md">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-danger opacity-75" />
-            <span className="relative">{totalUrgente > 99 ? '99+' : totalUrgente}</span>
+          <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-danger text-white text-[9px] font-semibold leading-none tabular-nums">
+            {totalUrgente > 99 ? '99+' : totalUrgente}
           </span>
         )}
       </button>
 
       {/* Popover Dropdown de Notificações */}
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl bg-surface border border-border shadow-2xl z-50 overflow-hidden animate-scale-in">
+        <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-lg bg-surface border border-border shadow-2xl z-50 overflow-hidden animate-scale-in">
           {/* Header do Popover */}
-          <div className="p-4 border-b border-border bg-surface-elevated flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="p-1.5 rounded-lg bg-gold-muted text-gold">
-                <Bell size={16} />
+          <div className="p-3.5 border-b border-border bg-surface-elevated flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <div className="p-1.5 rounded-md bg-brand-muted text-brand">
+                <Bell size={15} />
               </div>
               <div>
-                <h3 className="font-display text-sm font-bold text-text-primary flex items-center gap-1.5">
-                  <span>Central de Lembretes</span>
+                <h3 className="text-xs font-semibold text-text-primary flex items-center gap-1.5">
+                  <span>Central de Pendências</span>
                   {isMola && (
-                    <span className="text-[10px] font-normal text-gold bg-gold-muted px-1.5 py-0.2 rounded border border-gold/30">
+                    <span className="text-[10px] font-medium text-brand bg-brand-muted px-1.5 py-0.5 rounded border border-brand/25">
                       Jota Esportivo
                     </span>
                   )}
                 </h3>
-                <p className="text-[10px] text-text-secondary">
+                <p className="text-[11px] text-text-secondary">
                   {totalUrgente > 0
                     ? `${totalAtrasadas} atrasada(s) • ${totalHoje} vence(m) hoje`
                     : 'Nenhuma pendência urgente no momento'}
@@ -333,13 +327,13 @@ export default function GestorNotificationBell() {
                 onClick={carregarNotificacoes}
                 disabled={loading}
                 title="Atualizar Notificações"
-                className="p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface transition-colors"
+                className="p-1.5 rounded-md text-text-secondary hover:text-text-primary hover:bg-surface transition-colors"
               >
-                <RefreshCw size={14} className={loading ? 'animate-spin text-gold' : ''} />
+                <RefreshCw size={14} className={loading ? 'animate-spin text-brand' : ''} />
               </button>
               <button
                 onClick={() => setIsOpen(false)}
-                className="p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface transition-colors"
+                className="p-1.5 rounded-md text-text-secondary hover:text-text-primary hover:bg-surface transition-colors"
               >
                 <X size={15} />
               </button>
@@ -350,42 +344,40 @@ export default function GestorNotificationBell() {
           <div className="flex items-center border-b border-border bg-surface px-3 py-1.5 gap-1 text-xs">
             <button
               onClick={() => setFiltroAba('urgentes')}
-              className={`py-1 px-2.5 rounded-lg font-bold transition-all flex items-center gap-1 ${
+              className={`py-1 px-2.5 rounded-md font-medium transition-colors flex items-center gap-1.5 ${
                 filtroAba === 'urgentes'
-                  ? 'bg-danger/15 text-danger border border-danger/30'
-                  : 'text-text-secondary hover:text-text-primary'
+                  ? 'bg-danger/10 text-danger border border-danger/25'
+                  : 'text-text-secondary hover:text-text-primary border border-transparent'
               }`}
             >
-              <span>🚨 Urgentes</span>
+              <AlertTriangle size={12} />
+              <span>Urgentes</span>
               {urgentes.length > 0 && (
-                <span className="bg-danger text-white text-[9px] px-1.5 py-0.2 rounded-full">
-                  {urgentes.length}
-                </span>
+                <span className="text-[10px] tabular-nums opacity-90">({urgentes.length})</span>
               )}
             </button>
 
             <button
               onClick={() => setFiltroAba('proximos')}
-              className={`py-1 px-2.5 rounded-lg font-bold transition-all flex items-center gap-1 ${
+              className={`py-1 px-2.5 rounded-md font-medium transition-colors flex items-center gap-1.5 ${
                 filtroAba === 'proximos'
-                  ? 'bg-cyan-500/15 text-cyan-400 border border-cyan-500/30'
-                  : 'text-text-secondary hover:text-text-primary'
+                  ? 'bg-brand-muted text-brand border border-brand/25'
+                  : 'text-text-secondary hover:text-text-primary border border-transparent'
               }`}
             >
-              <span>Próximos 7d</span>
+              <Clock size={12} />
+              <span>7 dias</span>
               {proximos.length > 0 && (
-                <span className="bg-cyan-500/20 text-cyan-300 text-[9px] px-1.5 py-0.2 rounded-full">
-                  {proximos.length}
-                </span>
+                <span className="text-[10px] tabular-nums opacity-90">({proximos.length})</span>
               )}
             </button>
 
             <button
               onClick={() => setFiltroAba('todos')}
-              className={`py-1 px-2.5 rounded-lg font-semibold transition-all ${
+              className={`py-1 px-2.5 rounded-md font-medium transition-colors ${
                 filtroAba === 'todos'
                   ? 'bg-surface-elevated text-text-primary border border-border'
-                  : 'text-text-secondary hover:text-text-primary'
+                  : 'text-text-secondary hover:text-text-primary border border-transparent'
               }`}
             >
               Todos ({itens.length})

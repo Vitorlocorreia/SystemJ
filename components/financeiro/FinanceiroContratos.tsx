@@ -527,7 +527,7 @@ export default function FinanceiroContratos({
             onClick={() => setActiveSubTab('mensalidades')}
             className={`py-2 px-4 rounded-lg text-xs font-bold transition-all flex items-center gap-2 ${
               activeSubTab === 'mensalidades'
-                ? 'bg-gold text-black shadow-gold-glow'
+                ? 'bg-brand text-white'
                 : 'bg-surface border border-border text-text-secondary hover:text-text-primary'
             }`}
           >
@@ -538,7 +538,7 @@ export default function FinanceiroContratos({
             onClick={() => setActiveSubTab('contratos')}
             className={`py-2 px-4 rounded-lg text-xs font-bold transition-all flex items-center gap-2 ${
               activeSubTab === 'contratos'
-                ? 'bg-gold text-black shadow-gold-glow'
+                ? 'bg-brand text-white'
                 : 'bg-surface border border-border text-text-secondary hover:text-text-primary'
             }`}
           >
@@ -730,11 +730,11 @@ export default function FinanceiroContratos({
                             <div className="flex flex-col items-start gap-1">
                               {emp === 'jota_tech' ? (
                                 <span className="badge border border-cyan-500/30 bg-cyan-500/10 text-cyan-400 text-[10px]">
-                                  💻 Jota Tech
+                                  Jota Tech
                                 </span>
                               ) : (
                                 <span className="badge border border-gold/30 bg-gold-muted text-gold text-[10px]">
-                                  ⚽ Jota Esportivo
+                                  Jota Esportivo
                                 </span>
                               )}
                               {(() => {
@@ -810,11 +810,11 @@ export default function FinanceiroContratos({
                               className={`text-xs py-1.5 px-3 rounded-lg font-semibold inline-flex items-center gap-1.5 transition-all ${
                                 isQuitado
                                   ? 'bg-surface border border-border text-text-secondary hover:text-text-primary'
-                                  : 'bg-gold text-black shadow-gold-glow hover:bg-gold/90 font-bold'
+                                  : 'bg-brand text-white hover:bg-brand-hover font-medium'
                               }`}
                             >
                               <CreditCard size={12} />
-                              <span>{isQuitado || isParcial ? '✏️ Editar Pagamento' : 'Dar Baixa (Pago Integral)'}</span>
+                              <span>{isQuitado || isParcial ? 'Editar Pagamento' : 'Dar Baixa (Pago Integral)'}</span>
                             </button>
                           </td>
                         </tr>
@@ -941,11 +941,11 @@ export default function FinanceiroContratos({
                         <td className="px-5 py-3.5">
                           {emp === 'jota_tech' ? (
                             <span className="badge border border-cyan-500/30 bg-cyan-500/10 text-cyan-400 text-[10px]">
-                              💻 Jota Tech
+                              Jota Tech
                             </span>
                           ) : (
                             <span className="badge border border-gold/30 bg-gold-muted text-gold text-[10px]">
-                              ⚽ Jota Esportivo
+                              Jota Esportivo
                             </span>
                           )}
                         </td>
@@ -1050,7 +1050,7 @@ export default function FinanceiroContratos({
                     }}
                     className={`py-2 px-3 text-center rounded-lg border text-xs font-semibold transition-all ${
                       tipoPagamento === 'integral'
-                        ? 'border-gold bg-gold text-black font-bold shadow-gold-glow'
+                        ? 'border-brand bg-brand text-white font-medium'
                         : 'border-border bg-surface text-text-secondary'
                     }`}
                   >
@@ -1200,7 +1200,7 @@ export default function FinanceiroContratos({
                   <button
                     type="submit"
                     disabled={savingPagamento}
-                    className="btn-primary text-xs py-2 px-5 shadow-gold-glow"
+                    className="btn-primary text-xs py-2 px-5"
                   >
                     {savingPagamento ? 'Salvo...' : 'Confirmar / Salvar Pagamento'}
                   </button>
@@ -1244,7 +1244,7 @@ export default function FinanceiroContratos({
                         : 'border-border bg-surface text-text-secondary'
                     }`}
                   >
-                    ⚽ Jota Esportivo
+                    Jota Esportivo
                   </button>
                   <button
                     type="button"
@@ -1255,7 +1255,7 @@ export default function FinanceiroContratos({
                         : 'border-border bg-surface text-text-secondary'
                     }`}
                   >
-                    💻 Jota Tech
+                    Jota Tech
                   </button>
                 </div>
               </div>
@@ -1271,7 +1271,7 @@ export default function FinanceiroContratos({
                       onClick={() => setNovaDivisaoReceita(novaDivisaoReceita === div.nome ? '' : div.nome)}
                       className={`py-2 px-2.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-all text-left ${
                         novaDivisaoReceita === div.nome
-                          ? 'border-gold bg-gold-muted text-gold font-bold shadow-gold-glow'
+                          ? 'border-brand bg-brand-muted text-brand font-medium'
                           : 'border-border bg-surface text-text-secondary hover:text-text-primary'
                       }`}
                     >

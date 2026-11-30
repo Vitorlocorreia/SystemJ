@@ -31,30 +31,29 @@ export default function TopHeader() {
   const currentRouteInfo = matchingRoute ? ROUTE_LABELS[matchingRoute] : { title: 'Sistema Interno' }
 
   return (
-    <header className="hidden md:flex items-center justify-between h-14 px-6 border-b border-border bg-surface/40 backdrop-blur-md shrink-0 sticky top-0 z-30">
+    <header className="hidden md:flex items-center justify-between h-14 px-6 border-b border-border bg-background/85 backdrop-blur-md shrink-0 sticky top-0 z-30">
       {/* Lado Esquerdo: Breadcrumb / Título da Seção */}
       <div className="flex items-center gap-2">
-        <span className="text-xs font-medium text-text-secondary">SystemJ</span>
+        <span className="text-xs font-medium text-text-secondary">Grupo Jota</span>
         <ChevronRight size={13} className="text-text-secondary/50" />
-        <h2 className="font-display text-sm font-bold text-text-primary">
+        <h2 className="text-[13px] font-semibold text-text-primary tracking-tight">
           {currentRouteInfo.title}
         </h2>
         {isMola && (
-          <span className="ml-2 text-[10px] font-bold text-gold bg-gold-muted px-2 py-0.5 rounded-full border border-gold/30 flex items-center gap-1">
-            ⚽ Jota Esportivo
+          <span className="ml-2 text-[11px] font-medium text-brand bg-brand-muted px-2 py-0.5 rounded-md border border-brand/25 flex items-center gap-1">
+            <Building2 size={11} />
+            Jota Esportivo
           </span>
         )}
       </div>
 
       {/* Lado Direito: Sininho dos Gestores e Perfil */}
       <div className="flex items-center gap-3">
-        {/* Sininho de Notificações exclusivo para Gestores */}
         <GestorNotificationBell />
 
-        {/* Perfil Compacto */}
         {profile && (
-          <div className="flex items-center gap-2.5 pl-2 border-l border-border/60">
-            <div className="w-7 h-7 rounded-full bg-gold-muted border border-gold/30 flex items-center justify-center shrink-0 overflow-hidden">
+          <div className="flex items-center gap-2.5 pl-3 border-l border-border">
+            <div className="w-7 h-7 rounded-full bg-surface-elevated border border-border flex items-center justify-center shrink-0 overflow-hidden">
               {profile.avatar_url ? (
                 <img
                   src={profile.avatar_url}
@@ -62,13 +61,13 @@ export default function TopHeader() {
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <span className="text-gold text-[10px] font-bold">
+                <span className="text-text-primary text-[10px] font-semibold">
                   {getInitials(profile.nome)}
                 </span>
               )}
             </div>
             <div className="hidden lg:block text-left">
-              <p className="text-xs font-semibold text-text-primary leading-tight truncate max-w-[120px]">
+              <p className="text-xs font-medium text-text-primary leading-tight truncate max-w-[120px]">
                 {profile.nome?.split(' ')[0]}
               </p>
               <p className="text-[10px] text-text-secondary leading-tight capitalize">

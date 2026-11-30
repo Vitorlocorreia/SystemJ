@@ -14,10 +14,10 @@ export const DIVISOES_RECEITA_OFICIAIS: {
   icone: string
   curto: string
 }[] = [
-  { nome: 'Gestão de Tráfego', cor: '#3B82F6', icone: '📈', curto: 'Tráfego' },
-  { nome: 'Gestão de Redes Sociais', cor: '#C9A84C', icone: '📱', curto: 'Redes Sociais' },
-  { nome: 'Gestão de Mídias', cor: '#06B6D4', icone: '🎬', curto: 'Mídias' },
-  { nome: 'Gestão de Atletas', cor: '#10B981', icone: '🏃', curto: 'Atletas' },
+  { nome: 'Gestão de Tráfego', cor: '#3B82F6', icone: '', curto: 'Tráfego' },
+  { nome: 'Gestão de Redes Sociais', cor: '#6366F1', icone: '', curto: 'Redes Sociais' },
+  { nome: 'Gestão de Mídias', cor: '#0EA5E9', icone: '', curto: 'Mídias' },
+  { nome: 'Gestão de Atletas', cor: '#10B981', icone: '', curto: 'Atletas' },
 ]
 
 function normalizarTexto(s?: string | null): string {
@@ -139,8 +139,8 @@ export function calcularResumoDivisoesReceita(
 
   buckets.set('Outras Receitas / Projetos', {
     nome: 'Outras Receitas / Projetos',
-    cor: '#8B5CF6',
-    icone: '⚡',
+    cor: '#64748B',
+    icone: '',
     receitaPeriodo: 0,
     percReceita: 0,
     mrrContratado: 0,
@@ -195,18 +195,18 @@ export const MONTH_FULL = [
 ]
 
 export const DISTINCT_CHART_PALETTE = [
-  '#C9A84C', // Gold
-  '#10B981', // Emerald
-  '#06B6D4', // Cyan
-  '#8B5CF6', // Violet
-  '#F59E0B', // Amber
-  '#3B82F6', // Blue
-  '#EC4899', // Pink
-  '#EF4444', // Red
-  '#14B8A6', // Teal
-  '#F97316', // Orange
+  '#3B82F6', // Institutional Blue
   '#6366F1', // Indigo
+  '#0EA5E9', // Sky Slate
+  '#10B981', // Emerald
   '#64748B', // Slate
+  '#8B5CF6', // Violet
+  '#14B8A6', // Teal
+  '#F59E0B', // Muted Amber
+  '#EF4444', // Crimson
+  '#475569', // Dark Slate
+  '#0284C7', // Deep Sky
+  '#94A3B8', // Cool Gray
 ]
 
 /**

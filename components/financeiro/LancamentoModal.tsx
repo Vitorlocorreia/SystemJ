@@ -250,11 +250,11 @@ export default function LancamentoModal({
                 onClick={() => setEmpresa('jota_esportivo')}
                 className={`py-2 px-2 text-center rounded-lg border text-xs font-medium transition-all ${
                   empresa === 'jota_esportivo'
-                    ? 'border-gold bg-gold-muted text-gold font-bold shadow-gold-glow'
+                    ? 'border-brand bg-brand-muted text-brand font-medium'
                     : 'border-border bg-surface-elevated text-text-secondary hover:text-text-primary'
                 }`}
               >
-                ⚽ Jota Esportivo
+                Jota Esportivo
               </button>
               <button
                 type="button"
@@ -265,7 +265,7 @@ export default function LancamentoModal({
                     : 'border-border bg-surface-elevated text-text-secondary hover:text-text-primary'
                 }`}
               >
-                💻 Jota Tech
+                Jota Tech
               </button>
               <button
                 type="button"
@@ -276,7 +276,7 @@ export default function LancamentoModal({
                     : 'border-border bg-surface-elevated text-text-secondary hover:text-text-primary'
                 }`}
               >
-                🏢 Holding Geral
+                Holding Geral
               </button>
             </div>
           </div>
@@ -287,8 +287,8 @@ export default function LancamentoModal({
               <span>Situação do Lançamento</span>
               <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${status === 'pendente' ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30' : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'}`}>
                 {status === 'pendente' 
-                  ? (tipo === 'despesa' ? '⏳ Conta a Pagar (Pendente)' : '⏳ Conta a Receber (Pendente)')
-                  : (tipo === 'despesa' ? '✅ Já Pago / Liquidado' : '✅ Já Recebido / Liquidado')}
+                  ? (tipo === 'despesa' ? 'Conta a Pagar (Pendente)' : 'Conta a Receber (Pendente)')
+                  : (tipo === 'despesa' ? 'Pago / Liquidado' : 'Recebido / Liquidado')}
               </span>
             </label>
             <div className="grid grid-cols-2 gap-2">
@@ -301,7 +301,7 @@ export default function LancamentoModal({
                     : 'border-border bg-surface-elevated text-text-secondary hover:text-text-primary'
                 }`}
               >
-                <span>✅ Já Liquidado / Pago</span>
+                <span>Liquidado / Pago</span>
               </button>
               <button
                 type="button"
@@ -312,7 +312,7 @@ export default function LancamentoModal({
                     : 'border-border bg-surface-elevated text-text-secondary hover:text-text-primary'
                 }`}
               >
-                <span>⏳ Pendente ({tipo === 'despesa' ? 'A Pagar' : 'A Receber'})</span>
+                <span>Pendente ({tipo === 'despesa' ? 'A Pagar' : 'A Receber'})</span>
               </button>
             </div>
           </div>
@@ -394,7 +394,7 @@ export default function LancamentoModal({
                         }}
                         className={`py-2 px-2.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-all text-left ${
                           isSelected
-                            ? 'border-gold bg-gold-muted text-gold font-bold shadow-gold-glow'
+                            ? 'border-brand bg-brand-muted text-brand font-medium'
                             : 'border-border bg-surface-elevated text-text-secondary hover:text-text-primary'
                         }`}
                       >

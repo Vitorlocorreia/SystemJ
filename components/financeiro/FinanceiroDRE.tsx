@@ -174,7 +174,7 @@ export default function FinanceiroDRE({
                 : 'border-border bg-surface-elevated text-text-secondary hover:text-text-primary'
             }`}
           >
-            🧾 Provisão Fiscal: {exibirProvisaoFiscal ? 'Ativa' : 'Oculta'}
+            Provisão Fiscal: {exibirProvisaoFiscal ? 'Ativa' : 'Oculta'}
           </button>
 
           <div className="flex items-center p-1 bg-surface-elevated rounded-lg border border-border text-xs">
@@ -182,7 +182,7 @@ export default function FinanceiroDRE({
               type="button"
               onClick={() => setVisao('comparativa')}
               className={`py-1.5 px-3 rounded-md font-bold flex items-center gap-1.5 transition-all ${
-                visao === 'comparativa' ? 'bg-gold text-black shadow-gold-glow' : 'text-text-secondary hover:text-text-primary'
+                visao === 'comparativa' ? 'bg-brand text-white' : 'text-text-secondary hover:text-text-primary'
               }`}
             >
               <ListTree size={14} />
@@ -192,7 +192,7 @@ export default function FinanceiroDRE({
               type="button"
               onClick={() => setVisao('mensal_6m')}
               className={`py-1.5 px-3 rounded-md font-bold flex items-center gap-1.5 transition-all ${
-                visao === 'mensal_6m' ? 'bg-gold text-black shadow-gold-glow' : 'text-text-secondary hover:text-text-primary'
+                visao === 'mensal_6m' ? 'bg-brand text-white' : 'text-text-secondary hover:text-text-primary'
               }`}
             >
               <Columns size={14} />
@@ -208,7 +208,7 @@ export default function FinanceiroDRE({
           <div className="space-y-1">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-xs font-bold text-cyan-400 uppercase tracking-wider">
-                🧾 Provisão Fiscal Estimada ({provisaoFiscal.cfg.regime === 'simples_nacional' ? 'Simples Nacional' : 'Regime Regular'})
+                Provisão Fiscal Estimada ({provisaoFiscal.cfg.regime === 'simples_nacional' ? 'Simples Nacional' : 'Regime Regular'})
               </span>
               <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">
                 Alíquota Efetiva: {provisaoFiscal.calc.aliquotaTotalEfetiva.toFixed(2)}%
@@ -273,7 +273,7 @@ export default function FinanceiroDRE({
           </p>
         </div>
 
-        <div className={`card ${dreAtual.resultadoLiquido >= 0 ? 'border-gold/35 shadow-gold-glow' : 'border-danger/35'}`}>
+        <div className={`card ${dreAtual.resultadoLiquido >= 0 ? 'border-brand/35' : 'border-danger/35'}`}>
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-bold text-gold uppercase tracking-wider">Resultado Líquido (EBITDA)</span>
             <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded ${dreAtual.resultadoLiquido >= 0 ? 'bg-gold-muted text-gold' : 'bg-danger/15 text-danger'}`}>
@@ -440,7 +440,7 @@ export default function FinanceiroDRE({
                 <tr className="hover:bg-surface-elevated/30">
                   <td className="py-2.5 px-4 text-text-secondary pl-6 flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full shrink-0 bg-purple-500" />
-                    <span>⚡ Outras Receitas & Projetos Extras</span>
+                    <span>Outras Receitas & Projetos Extras</span>
                   </td>
                   {matrizMensal.dres.map(c => (
                     <td key={c.key} className="py-2.5 px-3 text-right font-mono tabular-nums text-text-secondary">

@@ -453,7 +453,7 @@ export default function FinanceiroLembretes({
       {(kpis.qtdAtrasadas > 0 || kpis.qtdHoje > 0) && (
         <div className="p-4 rounded-xl border border-amber-500/40 bg-gradient-to-r from-amber-500/10 via-surface to-amber-500/5 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
-            <div className="p-2.5 rounded-lg bg-amber-500/20 text-amber-400 shrink-0 animate-pulse">
+            <div className="p-2.5 rounded-lg bg-danger/10 text-danger border border-danger/20 shrink-0">
               <AlertTriangle size={22} />
             </div>
             <div>
@@ -463,13 +463,13 @@ export default function FinanceiroLembretes({
               <p className="text-xs text-text-secondary mt-1">
                 {kpis.qtdAtrasadas > 0 && (
                   <span className="text-danger font-semibold">
-                    🚨 {kpis.qtdAtrasadas} conta(s) em atraso ({formatCurrency(kpis.totalAtrasado)}){' '}
+                    {kpis.qtdAtrasadas} conta(s) em atraso ({formatCurrency(kpis.totalAtrasado)}){' '}
                   </span>
                 )}
                 {kpis.qtdAtrasadas > 0 && kpis.qtdHoje > 0 && <span>• </span>}
                 {kpis.qtdHoje > 0 && (
                   <span className="text-amber-400 font-semibold">
-                    ⚡ {kpis.qtdHoje} conta(s) vencendo hoje ({formatCurrency(kpis.totalHoje)})
+                    {kpis.qtdHoje} conta(s) vencendo hoje ({formatCurrency(kpis.totalHoje)})
                   </span>
                 )}
               </p>
@@ -659,7 +659,7 @@ export default function FinanceiroLembretes({
               </button>
               <button
                 onClick={() => onAbrirNovoLancamento('receita', 'pendente')}
-                className="btn-primary flex items-center gap-1.5 text-xs py-2 px-3 shadow-gold-glow"
+                className="btn-primary flex items-center gap-1.5 text-xs py-2 px-3"
               >
                 <Plus size={14} />
                 <span>+ Conta a Receber</span>
@@ -690,7 +690,7 @@ export default function FinanceiroLembretes({
                   : 'border-transparent text-text-secondary hover:text-danger'
               }`}
             >
-              <span>🚨 Atrasadas</span>
+              <span>Atrasadas</span>
               {kpis.qtdAtrasadas > 0 && (
                 <span className="bg-danger text-white text-[9px] px-1.5 py-0.2 rounded-full font-bold">
                   {kpis.qtdAtrasadas}
@@ -705,7 +705,7 @@ export default function FinanceiroLembretes({
                   : 'border-transparent text-text-secondary hover:text-amber-400'
               }`}
             >
-              <span>⚡ Vence Hoje</span>
+              <span>Vence Hoje</span>
               {kpis.qtdHoje > 0 && (
                 <span className="bg-amber-500 text-black text-[9px] px-1.5 py-0.2 rounded-full font-bold">
                   {kpis.qtdHoje}
@@ -818,7 +818,7 @@ export default function FinanceiroLembretes({
                             <span>Liquidado</span>
                           </span>
                         ) : isAtrasado ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold bg-danger/15 text-danger border border-danger/30 animate-pulse">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-danger/10 text-danger border border-danger/25">
                             <AlertTriangle size={12} />
                             <span>Atrasado ({Math.abs(item.diasDiferenca)}d)</span>
                           </span>
@@ -900,7 +900,7 @@ export default function FinanceiroLembretes({
                             ? 'bg-purple-500/10 text-purple-400 border-purple-500/20'
                             : 'bg-gold-muted text-gold border-gold/30'
                         }`}>
-                          {item.empresa === 'jota_tech' ? '💻 Jota Tech' : item.empresa === 'holding' ? '🏢 Holding' : '⚽ Jota Esportivo'}
+                          {item.empresa === 'jota_tech' ? 'Jota Tech' : item.empresa === 'holding' ? 'Holding' : 'Jota Esportivo'}
                         </span>
                       </td>
 
@@ -933,7 +933,7 @@ export default function FinanceiroLembretes({
                               onClick={() => handleDarBaixa(item)}
                               disabled={processandoId === item.id}
                               title="Confirmar pagamento / liquidar"
-                              className="btn-primary text-[11px] py-1 px-2.5 flex items-center gap-1 shadow-gold-glow"
+                              className="btn-primary text-[11px] py-1 px-2.5 flex items-center gap-1"
                             >
                               <CheckCircle size={12} />
                               <span>{processandoId === item.id ? 'Baixando...' : 'Dar Baixa'}</span>

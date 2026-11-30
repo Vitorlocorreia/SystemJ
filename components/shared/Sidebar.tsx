@@ -103,22 +103,22 @@ export default function Sidebar() {
       >
         {/* Logo */}
         <div className={cn(
-          'flex items-center gap-3 px-4 py-5 border-b border-border',
+          'flex items-center gap-2.5 h-14 px-4 border-b border-border',
           collapsed && 'justify-center px-0'
         )}>
-          <div className="w-8 h-8 rounded-lg overflow-hidden bg-white flex items-center justify-center shrink-0 shadow-sm border border-white/10">
+          <div className="w-7 h-7 rounded-md overflow-hidden bg-white flex items-center justify-center shrink-0 border border-white/10">
             <img src="/logo.png" alt="Grupo Jota" className="w-full h-full object-cover" />
           </div>
           {!collapsed && (
-            <div>
-              <p className="font-display text-sm font-bold text-text-primary leading-tight tracking-tight">Grupo Jota</p>
-              <p className="text-[10px] text-text-secondary leading-tight">Sistema Interno</p>
+            <div className="min-w-0">
+              <p className="text-[13px] font-semibold text-text-primary leading-tight tracking-tight truncate">Grupo Jota</p>
+              <p className="text-[10px] text-text-secondary leading-tight uppercase tracking-wider">Enterprise</p>
             </div>
           )}
         </div>
 
         {/* Nav */}
-        <nav className="flex-1 px-2 py-4 space-y-0.5 overflow-y-auto">
+        <nav className="flex-1 px-2.5 py-3 space-y-0.5 overflow-y-auto">
           {visibleItems.map(({ href, label, icon: Icon }) => {
             const isActive = href === '/dashboard'
               ? pathname === '/dashboard'
@@ -130,32 +130,32 @@ export default function Sidebar() {
                 href={href}
                 title={collapsed ? label : undefined}
                 className={cn(
-                  'flex items-center gap-3 px-2.5 py-2.5 rounded text-sm font-medium transition-all duration-150',
+                  'flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[13px] font-medium transition-colors duration-150',
                   collapsed && 'justify-center px-0',
                   isActive
-                    ? 'text-text-primary bg-surface-elevated border-l-2 border-gold pl-[9px]'
-                    : 'text-text-secondary hover:text-text-primary hover:bg-surface-elevated'
+                    ? 'text-text-primary bg-surface-elevated border border-border/80'
+                    : 'text-text-secondary border border-transparent hover:text-text-primary hover:bg-surface-elevated/60'
                 )}
               >
                 <Icon
-                  size={18}
-                  className={cn(isActive ? 'text-gold' : 'text-text-secondary')}
+                  size={16}
+                  className={cn('shrink-0', isActive ? 'text-brand' : 'text-text-secondary')}
                 />
-                {!collapsed && label}
+                {!collapsed && <span className="truncate">{label}</span>}
               </Link>
             )
           })}
         </nav>
 
         {/* User + collapse */}
-        <div className="border-t border-border p-2 space-y-0.5">
+        <div className="border-t border-border p-2.5 space-y-0.5">
           {/* User info */}
           {profile && (
             <div className={cn(
-              'flex items-center gap-2.5 px-2.5 py-2.5 rounded',
+              'flex items-center gap-2.5 px-2 py-2 rounded-md',
               collapsed && 'justify-center'
             )}>
-              <div className="w-7 h-7 rounded-full bg-gold-muted border border-gold/30 flex items-center justify-center shrink-0 overflow-hidden">
+              <div className="w-7 h-7 rounded-full bg-surface-elevated border border-border flex items-center justify-center shrink-0 overflow-hidden">
                 {profile.avatar_url ? (
                   <img
                     src={profile.avatar_url}
@@ -163,7 +163,7 @@ export default function Sidebar() {
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <span className="text-gold text-[10px] font-bold">
+                  <span className="text-text-primary text-[10px] font-semibold">
                     {getInitials(profile.nome)}
                   </span>
                 )}
@@ -184,12 +184,12 @@ export default function Sidebar() {
             onClick={handleLogout}
             title={collapsed ? 'Sair' : undefined}
             className={cn(
-              'flex items-center gap-3 w-full px-2.5 py-2 rounded text-sm text-text-secondary',
-              'hover:text-danger hover:bg-danger/10 transition-all duration-150',
+              'flex items-center gap-2.5 w-full px-2.5 py-2 rounded-md text-xs font-medium text-text-secondary',
+              'hover:text-danger hover:bg-danger/10 transition-colors duration-150',
               collapsed && 'justify-center'
             )}
           >
-            <LogOut size={16} />
+            <LogOut size={15} />
             {!collapsed && 'Sair'}
           </button>
 
@@ -197,12 +197,12 @@ export default function Sidebar() {
           <button
             onClick={() => setCollapsed(!collapsed)}
             className={cn(
-              'flex items-center gap-3 w-full px-2.5 py-2 rounded text-sm text-text-secondary',
-              'hover:text-text-primary hover:bg-surface-elevated transition-all duration-150',
+              'flex items-center gap-2.5 w-full px-2.5 py-2 rounded-md text-xs font-medium text-text-secondary',
+              'hover:text-text-primary hover:bg-surface-elevated transition-colors duration-150',
               collapsed && 'justify-center'
             )}
           >
-            {collapsed ? <ChevronRight size={16} /> : <><ChevronLeft size={16} /><span>Recolher</span></>}
+            {collapsed ? <ChevronRight size={15} /> : <><ChevronLeft size={15} /><span>Recolher</span></>}
           </button>
         </div>
       </aside>
@@ -265,7 +265,7 @@ export default function Sidebar() {
         {/* User info in drawer */}
         {profile && (
           <div className="flex items-center gap-3 px-4 py-4 border-b border-border">
-            <div className="w-10 h-10 rounded-full bg-gold-muted border border-gold/30 flex items-center justify-center shrink-0 overflow-hidden">
+            <div className="w-9 h-9 rounded-full bg-surface-elevated border border-border flex items-center justify-center shrink-0 overflow-hidden">
               {profile.avatar_url ? (
                 <img
                   src={profile.avatar_url}
@@ -273,7 +273,7 @@ export default function Sidebar() {
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <span className="text-gold text-sm font-bold">
+                <span className="text-text-primary text-xs font-semibold">
                   {getInitials(profile.nome)}
                 </span>
               )}
@@ -299,15 +299,15 @@ export default function Sidebar() {
                 key={href}
                 href={href}
                 className={cn(
-                  'flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium transition-all duration-150',
+                  'flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors duration-150',
                   isActive
-                    ? 'text-text-primary bg-surface-elevated border-l-2 border-gold pl-[10px]'
-                    : 'text-text-secondary hover:text-text-primary hover:bg-surface-elevated'
+                    ? 'text-text-primary bg-surface-elevated border border-border/80'
+                    : 'text-text-secondary border border-transparent hover:text-text-primary hover:bg-surface-elevated/60'
                 )}
               >
                 <Icon
-                  size={19}
-                  className={cn(isActive ? 'text-gold' : 'text-text-secondary')}
+                  size={17}
+                  className={cn(isActive ? 'text-brand' : 'text-text-secondary')}
                 />
                 {label}
               </Link>

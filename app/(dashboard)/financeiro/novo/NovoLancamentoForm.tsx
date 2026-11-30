@@ -119,9 +119,9 @@ export default function NovoLancamentoForm({ categorias, clientes, projetos }: N
               onChange={handleChange}
               className="input"
             >
-              <option value="jota_esportivo">⚽ Jota Esportivo</option>
-              <option value="jota_tech">💻 Jota Tech</option>
-              <option value="holding">🏢 Holding Geral</option>
+              <option value="jota_esportivo">Jota Esportivo</option>
+              <option value="jota_tech">Jota Tech</option>
+              <option value="holding">Holding Geral</option>
             </select>
           </div>
 

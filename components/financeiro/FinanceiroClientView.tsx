@@ -646,60 +646,61 @@ export default function FinanceiroClientView({
   return (
     <div className="space-y-5 animate-fade-in pb-14">
       {/* ═══ BARRA DE CONTROLE EXECUTIVO GLOBAL (EMPRESA + REGIME + AÇÕES) ═══ */}
-      <div className="bg-surface border border-border p-4 rounded-xl space-y-3.5 shadow-sm">
+      <div className="bg-surface border border-border p-4 rounded-lg space-y-3.5">
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
           {/* Seletor Multi-Empresa da Holding */}
-          <div className="flex items-center gap-1 p-1 bg-surface-elevated rounded-lg border border-border overflow-x-auto">
+          <div className="flex items-center gap-0.5 p-1 bg-background rounded-md border border-border overflow-x-auto">
             {onlyEmpresa === 'jota_esportivo' ? (
-              <div className="py-1.5 px-3 rounded-md text-xs font-bold bg-gold-muted text-gold border border-gold/30 flex items-center gap-1.5 whitespace-nowrap">
-                <span>⚽ Jota Esportivo</span>
+              <div className="py-1.5 px-3 rounded text-xs font-medium bg-surface-elevated text-text-primary border border-border flex items-center gap-1.5 whitespace-nowrap">
+                <Building2 size={13} className="text-brand" />
+                <span>Jota Esportivo</span>
               </div>
             ) : (
               <>
                 <button
                   type="button"
                   onClick={() => setEmpresaFiltro('todos')}
-                  className={`py-1.5 px-3 rounded-md text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${
+                  className={`py-1.5 px-3 rounded text-xs font-medium transition-colors flex items-center gap-1.5 whitespace-nowrap ${
                     empresaFiltro === 'todos'
-                      ? 'bg-surface text-text-primary shadow-sm border border-border/80'
-                      : 'text-text-secondary hover:text-text-primary'
+                      ? 'bg-surface-elevated text-text-primary border border-border'
+                      : 'text-text-secondary border border-transparent hover:text-text-primary'
                   }`}
                 >
-                  <Building2 size={13} className="text-gold" />
-                  <span>Consolidado Holding</span>
+                  <Building2 size={13} className={empresaFiltro === 'todos' ? 'text-brand' : 'text-text-secondary'} />
+                  <span>Consolidado</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setEmpresaFiltro('jota_esportivo')}
-                  className={`py-1.5 px-3 rounded-md text-xs font-bold transition-all whitespace-nowrap ${
+                  className={`py-1.5 px-3 rounded text-xs font-medium transition-colors whitespace-nowrap ${
                     empresaFiltro === 'jota_esportivo'
-                      ? 'bg-gold-muted text-gold border border-gold/30 shadow-gold-glow'
-                      : 'text-text-secondary hover:text-text-primary'
+                      ? 'bg-surface-elevated text-text-primary border border-border'
+                      : 'text-text-secondary border border-transparent hover:text-text-primary'
                   }`}
                 >
-                  ⚽ Jota Esportivo
+                  Jota Esportivo
                 </button>
                 <button
                   type="button"
                   onClick={() => setEmpresaFiltro('jota_tech')}
-                  className={`py-1.5 px-3 rounded-md text-xs font-bold transition-all whitespace-nowrap ${
+                  className={`py-1.5 px-3 rounded text-xs font-medium transition-colors whitespace-nowrap ${
                     empresaFiltro === 'jota_tech'
-                      ? 'bg-cyan-500/15 text-cyan-400 border border-cyan-500/30'
-                      : 'text-text-secondary hover:text-text-primary'
+                      ? 'bg-surface-elevated text-text-primary border border-border'
+                      : 'text-text-secondary border border-transparent hover:text-text-primary'
                   }`}
                 >
-                  💻 Jota Tech
+                  Jota Tech
                 </button>
                 <button
                   type="button"
                   onClick={() => setEmpresaFiltro('holding')}
-                  className={`py-1.5 px-3 rounded-md text-xs font-bold transition-all whitespace-nowrap ${
+                  className={`py-1.5 px-3 rounded text-xs font-medium transition-colors whitespace-nowrap ${
                     empresaFiltro === 'holding'
-                      ? 'bg-purple-500/15 text-purple-400 border border-purple-500/30'
-                      : 'text-text-secondary hover:text-text-primary'
+                      ? 'bg-surface-elevated text-text-primary border border-border'
+                      : 'text-text-secondary border border-transparent hover:text-text-primary'
                   }`}
                 >
-                  🏢 Sede / Holding
+                  Sede / Holding
                 </button>
               </>
             )}
@@ -709,30 +710,30 @@ export default function FinanceiroClientView({
           <div className="flex items-center gap-2 flex-wrap">
             {/* Toggle Regime Contábil */}
             <div
-              className="flex items-center p-1 bg-surface-elevated rounded-lg border border-border text-[11px]"
+              className="flex items-center p-0.5 bg-background rounded-md border border-border text-xs"
               title="Regime de Caixa considera apenas valores já pagos/recebidos; Competência inclui contas pendentes do período."
             >
               <button
                 type="button"
                 onClick={() => setRegime('caixa')}
-                className={`py-1 px-2.5 rounded font-bold transition-all ${
+                className={`py-1 px-2.5 rounded font-medium transition-colors ${
                   regime === 'caixa'
-                    ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                    : 'text-text-secondary hover:text-text-primary'
+                    ? 'bg-surface-elevated text-text-primary border border-border'
+                    : 'text-text-secondary border border-transparent hover:text-text-primary'
                 }`}
               >
-                💵 Caixa (Realizado)
+                Caixa
               </button>
               <button
                 type="button"
                 onClick={() => setRegime('competencia')}
-                className={`py-1 px-2.5 rounded font-bold transition-all ${
+                className={`py-1 px-2.5 rounded font-medium transition-colors ${
                   regime === 'competencia'
-                    ? 'bg-gold-muted text-gold border border-gold/30'
-                    : 'text-text-secondary hover:text-text-primary'
+                    ? 'bg-surface-elevated text-text-primary border border-border'
+                    : 'text-text-secondary border border-transparent hover:text-text-primary'
                 }`}
               >
-                📑 Competência
+                Competência
               </button>
             </div>
 
@@ -741,13 +742,13 @@ export default function FinanceiroClientView({
                 <button
                   type="button"
                   onClick={() => setIsCategoriasModalOpen(true)}
-                  className="btn-secondary flex items-center gap-1.5 text-xs py-2 px-3"
+                  className="btn-secondary flex items-center gap-1.5 text-xs py-1.5 px-3"
                 >
-                  <Layers size={14} />
+                  <Layers size={13} />
                   <span>Categorias</span>
                 </button>
-                <Link href="/financeiro/importar" className="btn-secondary flex items-center gap-1.5 text-xs py-2 px-3">
-                  <Upload size={14} />
+                <Link href="/financeiro/importar" className="btn-secondary flex items-center gap-1.5 text-xs py-1.5 px-3">
+                  <Upload size={13} />
                   <span>Importar</span>
                 </Link>
               </>
@@ -756,11 +757,11 @@ export default function FinanceiroClientView({
             <button
               type="button"
               onClick={handleExportarExcelCFO}
-              className="btn-secondary flex items-center gap-1.5 text-xs py-2 px-3 border-gold/30 text-gold hover:bg-gold-muted"
-              title="Exporta planilha Excel com 4 abas: DRE, Extrato, Rentabilidade por Cliente e Contratos MRR"
+              className="btn-secondary flex items-center gap-1.5 text-xs py-1.5 px-3"
+              title="Exporta planilha Excel com 5 abas: DRE, Extrato, Rentabilidade por Cliente, Contratos MRR e Divisões de Receita"
             >
-              <Download size={14} />
-              <span>Exportar CFO (.xlsx)</span>
+              <Download size={13} />
+              <span>Exportar .xlsx</span>
             </button>
 
             {!isVisualizador && (
@@ -768,17 +769,17 @@ export default function FinanceiroClientView({
                 <button
                   type="button"
                   onClick={() => handleAbrirNovoLancamento('despesa', 'pago')}
-                  className="btn-danger flex items-center gap-1 text-xs py-2 px-3 font-bold"
+                  className="btn-secondary flex items-center gap-1.5 text-xs py-1.5 px-3 text-danger border-danger/30 hover:bg-danger/10"
                 >
-                  <Plus size={14} />
+                  <Plus size={13} />
                   <span>Saída</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => handleAbrirNovoLancamento('receita', 'pago')}
-                  className="btn-primary flex items-center gap-1 text-xs py-2 px-3.5 shadow-gold-glow font-bold"
+                  className="btn-primary flex items-center gap-1.5 text-xs py-1.5 px-3.5"
                 >
-                  <Plus size={14} />
+                  <Plus size={13} />
                   <span>Entrada</span>
                 </button>
               </>
@@ -786,15 +787,15 @@ export default function FinanceiroClientView({
           </div>
         </div>
 
-        {/* Linha 2 do Topo: Seletor Global de Período (Afeta KPIs, Gráficos, DRE, Rentabilidade, Despesas e Extrato!) */}
-        <div className="pt-3 border-t border-border/60 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        {/* Linha 2 do Topo: Seletor Global de Período */}
+        <div className="pt-3 border-t border-border/70 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex items-center gap-2 flex-wrap">
             {/* Navegador rápido de Mês (< Mês/Ano >) */}
-            <div className="flex items-center bg-surface-elevated border border-border rounded-lg p-0.5">
+            <div className="flex items-center bg-background border border-border rounded-md p-0.5">
               <button
                 type="button"
                 onClick={() => navegarMesGlobal(-1)}
-                className="p-1.5 rounded hover:bg-surface text-text-secondary hover:text-text-primary transition-colors"
+                className="p-1.5 rounded hover:bg-surface-elevated text-text-secondary hover:text-text-primary transition-colors"
                 title="Mês Anterior"
               >
                 <ChevronLeft size={14} />
@@ -802,11 +803,11 @@ export default function FinanceiroClientView({
               <button
                 type="button"
                 onClick={() => setFiltroPeriodo(prev => ({ ...prev, modo: 'mes_especifico' }))}
-                className={`px-3 py-1 rounded text-xs font-bold flex items-center gap-1.5 transition-all min-w-[145px] justify-center ${
-                  filtroPeriodo.modo === 'mes_especifico' ? 'bg-gold text-black shadow-sm' : 'text-text-primary'
+                className={`px-3 py-1 rounded text-xs font-medium flex items-center gap-1.5 transition-colors min-w-[140px] justify-center ${
+                  filtroPeriodo.modo === 'mes_especifico' ? 'bg-brand text-white' : 'text-text-primary'
                 }`}
               >
-                <Calendar size={13} />
+                <Calendar size={12} />
                 <span>
                   {filtroPeriodo.modo === 'mes_especifico'
                     ? intervalo.label
@@ -816,7 +817,7 @@ export default function FinanceiroClientView({
               <button
                 type="button"
                 onClick={() => navegarMesGlobal(1)}
-                className="p-1.5 rounded hover:bg-surface text-text-secondary hover:text-text-primary transition-colors"
+                className="p-1.5 rounded hover:bg-surface-elevated text-text-secondary hover:text-text-primary transition-colors"
                 title="Próximo Mês"
               >
                 <ChevronRight size={14} />
@@ -824,14 +825,14 @@ export default function FinanceiroClientView({
             </div>
 
             {/* Atalhos de Período */}
-            <div className="flex items-center p-0.5 bg-surface-elevated rounded-lg border border-border text-xs overflow-x-auto">
+            <div className="flex items-center p-0.5 bg-background rounded-md border border-border text-xs overflow-x-auto">
               <button
                 type="button"
                 onClick={() => setFiltroPeriodo(p => ({ ...p, modo: 'mes_especifico', mesAno: defaultMesAno }))}
-                className={`py-1 px-2.5 rounded font-semibold transition-all whitespace-nowrap ${
+                className={`py-1 px-2.5 rounded font-medium transition-colors whitespace-nowrap ${
                   filtroPeriodo.modo === 'mes_especifico' && filtroPeriodo.mesAno === defaultMesAno
-                    ? 'bg-surface text-gold border border-gold/30'
-                    : 'text-text-secondary hover:text-text-primary'
+                    ? 'bg-surface-elevated text-text-primary border border-border'
+                    : 'text-text-secondary border border-transparent hover:text-text-primary'
                 }`}
               >
                 Este Mês
@@ -839,10 +840,10 @@ export default function FinanceiroClientView({
               <button
                 type="button"
                 onClick={() => setFiltroPeriodo(p => ({ ...p, modo: 'trimestre' }))}
-                className={`py-1 px-2.5 rounded font-semibold transition-all whitespace-nowrap ${
+                className={`py-1 px-2.5 rounded font-medium transition-colors whitespace-nowrap ${
                   filtroPeriodo.modo === 'trimestre'
-                    ? 'bg-surface text-gold border border-gold/30'
-                    : 'text-text-secondary hover:text-text-primary'
+                    ? 'bg-surface-elevated text-text-primary border border-border'
+                    : 'text-text-secondary border border-transparent hover:text-text-primary'
                 }`}
               >
                 3 Meses
@@ -850,10 +851,10 @@ export default function FinanceiroClientView({
               <button
                 type="button"
                 onClick={() => setFiltroPeriodo(p => ({ ...p, modo: 'semestre' }))}
-                className={`py-1 px-2.5 rounded font-semibold transition-all whitespace-nowrap ${
+                className={`py-1 px-2.5 rounded font-medium transition-colors whitespace-nowrap ${
                   filtroPeriodo.modo === 'semestre'
-                    ? 'bg-surface text-gold border border-gold/30'
-                    : 'text-text-secondary hover:text-text-primary'
+                    ? 'bg-surface-elevated text-text-primary border border-border'
+                    : 'text-text-secondary border border-transparent hover:text-text-primary'
                 }`}
               >
                 6 Meses
@@ -861,10 +862,10 @@ export default function FinanceiroClientView({
               <button
                 type="button"
                 onClick={() => setFiltroPeriodo(p => ({ ...p, modo: 'ano', ano: now.getFullYear() }))}
-                className={`py-1 px-2.5 rounded font-semibold transition-all whitespace-nowrap ${
+                className={`py-1 px-2.5 rounded font-medium transition-colors whitespace-nowrap ${
                   filtroPeriodo.modo === 'ano'
-                    ? 'bg-surface text-gold border border-gold/30'
-                    : 'text-text-secondary hover:text-text-primary'
+                    ? 'bg-surface-elevated text-text-primary border border-border'
+                    : 'text-text-secondary border border-transparent hover:text-text-primary'
                 }`}
               >
                 Ano {now.getFullYear()}
@@ -872,10 +873,10 @@ export default function FinanceiroClientView({
               <button
                 type="button"
                 onClick={() => setFiltroPeriodo(p => ({ ...p, modo: 'personalizado' }))}
-                className={`py-1 px-2.5 rounded font-semibold transition-all whitespace-nowrap ${
+                className={`py-1 px-2.5 rounded font-medium transition-colors whitespace-nowrap ${
                   filtroPeriodo.modo === 'personalizado'
-                    ? 'bg-surface text-gold border border-gold/30'
-                    : 'text-text-secondary hover:text-text-primary'
+                    ? 'bg-surface-elevated text-text-primary border border-border'
+                    : 'text-text-secondary border border-transparent hover:text-text-primary'
                 }`}
               >
                 Personalizado
@@ -883,10 +884,10 @@ export default function FinanceiroClientView({
               <button
                 type="button"
                 onClick={() => setFiltroPeriodo(p => ({ ...p, modo: 'todos' }))}
-                className={`py-1 px-2.5 rounded font-semibold transition-all whitespace-nowrap ${
+                className={`py-1 px-2.5 rounded font-medium transition-colors whitespace-nowrap ${
                   filtroPeriodo.modo === 'todos'
-                    ? 'bg-surface text-gold border border-gold/30'
-                    : 'text-text-secondary hover:text-text-primary'
+                    ? 'bg-surface-elevated text-text-primary border border-border'
+                    : 'text-text-secondary border border-transparent hover:text-text-primary'
                 }`}
               >
                 Tudo
@@ -914,40 +915,38 @@ export default function FinanceiroClientView({
           </div>
 
           <div className="text-[11px] text-text-secondary font-mono">
-            Período ativo: <strong className="text-text-primary">{intervalo.label}</strong>
+            Período: <span className="text-text-primary font-medium">{intervalo.label}</span>
           </div>
         </div>
       </div>
 
-      {/* ═══ NAVEGAÇÃO DE ABAS DO MÓDULO FINANCEIRO (7 PILARES CFO) ═══ */}
-      <div className="flex items-center border-b border-border bg-surface px-3 rounded-xl overflow-x-auto">
+      {/* ═══ NAVEGAÇÃO DE ABAS DO MÓDULO FINANCEIRO ═══ */}
+      <div className="flex items-center border-b border-border overflow-x-auto gap-1">
         <TabButton
           active={abaAtiva === 'visao_geral'}
           onClick={() => setAbaAtiva('visao_geral')}
           icon={<TrendingUp size={14} />}
-          label="Painel BI & Extrato"
+          label="Visão Geral & Extrato"
         />
         <TabButton
           active={abaAtiva === 'dre'}
           onClick={() => setAbaAtiva('dre')}
           icon={<FileSpreadsheet size={14} />}
           label="DRE Gerencial"
-          badge="CFO"
-          badgeClass="bg-gold-muted text-gold"
         />
         <TabButton
           active={abaAtiva === 'rentabilidade'}
           onClick={() => setAbaAtiva('rentabilidade')}
           icon={<Award size={14} />}
-          label="Rentabilidade por Cliente"
+          label="Rentabilidade"
         />
         <TabButton
           active={abaAtiva === 'lembretes'}
           onClick={() => setAbaAtiva('lembretes')}
-          icon={<Bell size={14} className={alertaPendencias.totalUrgente > 0 ? 'text-amber-400 animate-bounce' : ''} />}
+          icon={<Bell size={14} />}
           label="Contas a Pagar & Receber"
           badge={alertaPendencias.totalUrgente > 0 ? String(alertaPendencias.totalUrgente) : undefined}
-          badgeClass="bg-danger text-white animate-pulse"
+          badgeClass="bg-danger/15 text-danger border border-danger/25"
         />
         <TabButton
           active={abaAtiva === 'contratos'}
@@ -955,7 +954,7 @@ export default function FinanceiroClientView({
           icon={<FileText size={14} />}
           label="Contratos & MRR"
           badge={String(kpisExecutivos.qtdContratosAtivos)}
-          badgeClass="bg-gold-muted text-gold"
+          badgeClass="bg-surface-elevated text-text-secondary border border-border"
         />
         <TabButton
           active={abaAtiva === 'despesas'}
@@ -967,44 +966,40 @@ export default function FinanceiroClientView({
           active={abaAtiva === 'previsao'}
           onClick={() => setAbaAtiva('previsao')}
           icon={<Calendar size={14} />}
-          label="Forecast & Cenários"
-          badge="3-12m"
-          badgeClass="bg-cyan-500/10 text-cyan-400 border border-cyan-500/20"
+          label="Forecast"
         />
         <TabButton
           active={abaAtiva === 'fiscal'}
           onClick={() => setAbaAtiva('fiscal')}
           icon={<Landmark size={14} />}
           label="Fiscal & NFS-e"
-          badge="RTC"
-          badgeClass="bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
         />
       </div>
 
       {/* ═══ ABA 1: PAINEL EXECUTIVO BI & EXTRATO OPERACIONAL ═══ */}
       {abaAtiva === 'visao_geral' && (
-        <div className="space-y-6 animate-fade-in">
+        <div className="space-y-5 animate-fade-in">
           {/* Banner de Alerta Rápido */}
           {alertaPendencias.totalUrgente > 0 && (
-            <div className="p-4 rounded-xl border border-amber-500/30 bg-amber-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="px-4 py-3 rounded-lg border border-border bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-amber-500/20 text-amber-400 shrink-0">
-                  <Bell size={18} />
+                <div className="p-2 rounded-md bg-danger/10 text-danger border border-danger/20 shrink-0">
+                  <AlertTriangle size={16} />
                 </div>
                 <div>
-                  <p className="text-xs font-bold text-text-primary">
-                    Radar de Liquidez: {alertaPendencias.totalUrgente} vencimento(s) exigem ação imediata
+                  <p className="text-xs font-semibold text-text-primary">
+                    {alertaPendencias.totalUrgente} vencimento(s) exigem atenção imediata
                   </p>
-                  <p className="text-[11px] text-text-secondary mt-0.5">
+                  <p className="text-[11px] text-text-secondary mt-0.5 font-mono tabular-nums">
                     {alertaPendencias.atrasadasQtd > 0 && (
-                      <span className="text-danger font-semibold">
-                        🚨 {alertaPendencias.atrasadasQtd} em atraso ({formatCurrency(alertaPendencias.atrasadasValor)}){' '}
+                      <span className="text-danger font-medium">
+                        {alertaPendencias.atrasadasQtd} em atraso ({formatCurrency(alertaPendencias.atrasadasValor)})
                       </span>
                     )}
-                    {alertaPendencias.atrasadasQtd > 0 && alertaPendencias.hojeQtd > 0 && <span>• </span>}
+                    {alertaPendencias.atrasadasQtd > 0 && alertaPendencias.hojeQtd > 0 && <span> • </span>}
                     {alertaPendencias.hojeQtd > 0 && (
-                      <span className="text-amber-400 font-semibold">
-                        ⚡ {alertaPendencias.hojeQtd} vencendo hoje ({formatCurrency(alertaPendencias.hojeValor)})
+                      <span className="text-warning font-medium">
+                        {alertaPendencias.hojeQtd} vencendo hoje ({formatCurrency(alertaPendencias.hojeValor)})
                       </span>
                     )}
                   </p>
@@ -1013,9 +1008,9 @@ export default function FinanceiroClientView({
               <button
                 type="button"
                 onClick={() => setAbaAtiva('lembretes')}
-                className="btn-primary text-xs py-1.5 px-3 whitespace-nowrap shadow-gold-glow shrink-0"
+                className="btn-secondary text-xs py-1.5 px-3 whitespace-nowrap shrink-0"
               >
-                Abrir Contas & Lembretes &rarr;
+                Revisar pendências &rarr;
               </button>
             </div>
           )}
@@ -1023,182 +1018,177 @@ export default function FinanceiroClientView({
           {/* LINHA 1 DE KPIS EXECUTIVOS (4 PRINCIPAIS COM COMPARATIVO MoM) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             {/* 1. Receita */}
-            <div className="card border-success/25">
+            <div className="card">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold text-text-secondary uppercase tracking-wider">
+                <span className="text-[11px] font-medium text-text-secondary uppercase tracking-wider">
                   {regime === 'caixa' ? 'Receita Realizada' : 'Receita Competência'}
                 </span>
                 <DeltaBadge delta={kpisExecutivos.deltaReceita} invert={false} />
               </div>
-              <p className="kpi-number text-success mt-2">{formatCurrency(kpisExecutivos.receitas)}</p>
-              <p className="text-[11px] text-text-secondary mt-1.5 flex items-center justify-between">
-                <span>
+              <p className="kpi-number mt-2.5">{formatCurrency(kpisExecutivos.receitas)}</p>
+              <p className="text-[11px] text-text-secondary mt-2 flex items-center justify-between gap-2">
+                <span className="truncate">
                   {kpisExecutivos.pendentesReceita > 0
-                    ? `+ ${formatCurrency(kpisExecutivos.pendentesReceita)} pendente`
+                    ? `+ ${formatCurrency(kpisExecutivos.pendentesReceita)} a receber`
                     : '100% liquidado no período'}
                 </span>
-                {intervalo.labelAnterior && <span className="text-[10px] opacity-70">vs {intervalo.labelAnterior}</span>}
+                {intervalo.labelAnterior && <span className="text-[10px] shrink-0 opacity-75">vs {intervalo.labelAnterior}</span>}
               </p>
             </div>
 
             {/* 2. Despesa */}
-            <div className="card border-danger/25">
+            <div className="card">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold text-text-secondary uppercase tracking-wider">
+                <span className="text-[11px] font-medium text-text-secondary uppercase tracking-wider">
                   {regime === 'caixa' ? 'Despesa Realizada' : 'Despesa Competência'}
                 </span>
                 <DeltaBadge delta={kpisExecutivos.deltaDespesa} invert={true} />
               </div>
-              <p className="kpi-number text-danger mt-2">{formatCurrency(kpisExecutivos.despesas)}</p>
-              <p className="text-[11px] text-text-secondary mt-1.5 flex items-center justify-between">
-                <span>
+              <p className="kpi-number mt-2.5">{formatCurrency(kpisExecutivos.despesas)}</p>
+              <p className="text-[11px] text-text-secondary mt-2 flex items-center justify-between gap-2">
+                <span className="truncate">
                   {kpisExecutivos.pendentesDespesa > 0
                     ? `+ ${formatCurrency(kpisExecutivos.pendentesDespesa)} a pagar`
-                    : 'Sem contas pendentes no período'}
+                    : 'Sem pendências no período'}
                 </span>
-                {intervalo.labelAnterior && <span className="text-[10px] opacity-70">vs {intervalo.labelAnterior}</span>}
+                {intervalo.labelAnterior && <span className="text-[10px] shrink-0 opacity-75">vs {intervalo.labelAnterior}</span>}
               </p>
             </div>
 
             {/* 3. Resultado Líquido & Margem */}
-            <div
-              className={`card ${
-                kpisExecutivos.resultado >= 0 ? 'border-gold/35 shadow-gold-glow' : 'border-danger/35'
-              }`}
-            >
+            <div className="card border-brand/30">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold text-gold uppercase tracking-wider">
-                  Resultado Líquido (Caixa)
+                <span className="text-[11px] font-medium text-text-secondary uppercase tracking-wider">
+                  Resultado Líquido
                 </span>
                 <span
-                  className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded ${
-                    kpisExecutivos.resultado >= 0 ? 'bg-gold-muted text-gold' : 'bg-danger/20 text-danger'
+                  className={`text-[11px] font-mono font-medium px-2 py-0.5 rounded ${
+                    kpisExecutivos.resultado >= 0 ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'
                   }`}
                 >
-                  {kpisExecutivos.margemPerc.toFixed(1)}% margem
+                  {kpisExecutivos.margemPerc.toFixed(1)}%
                 </span>
               </div>
               <p
-                className={`kpi-number mt-2 ${
-                  kpisExecutivos.resultado >= 0 ? 'text-gold' : 'text-danger'
+                className={`kpi-number mt-2.5 ${
+                  kpisExecutivos.resultado >= 0 ? 'text-text-primary' : 'text-danger'
                 }`}
               >
                 {formatCurrency(kpisExecutivos.resultado)}
               </p>
-              <p className="text-[11px] text-text-secondary mt-1.5 flex items-center justify-between">
-                <span>
-                  Projetado c/ pendências:{' '}
-                  <strong>
-                    {formatCurrency(
-                      kpisExecutivos.resultado +
-                        kpisExecutivos.pendentesReceita -
-                        kpisExecutivos.pendentesDespesa
-                    )}
-                  </strong>
+              <p className="text-[11px] text-text-secondary mt-2 truncate">
+                Projetado c/ pendências:{' '}
+                <span className="text-text-primary font-mono font-medium">
+                  {formatCurrency(
+                    kpisExecutivos.resultado +
+                      kpisExecutivos.pendentesReceita -
+                      kpisExecutivos.pendentesDespesa
+                  )}
                 </span>
               </p>
             </div>
 
             {/* 4. MRR & ARR */}
-            <div className="card border-cyan-500/25">
+            <div className="card">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold text-cyan-400 uppercase tracking-wider">
+                <span className="text-[11px] font-medium text-text-secondary uppercase tracking-wider">
                   Receita Recorrente (MRR)
                 </span>
-                <span className="text-[10px] font-mono font-bold bg-cyan-500/10 text-cyan-400 px-2 py-0.5 rounded">
+                <span className="text-[11px] font-mono font-medium bg-brand-muted text-brand px-2 py-0.5 rounded">
                   {kpisExecutivos.qtdContratosAtivos} ativos
                 </span>
               </div>
-              <p className="kpi-number text-cyan-400 mt-2">{formatCurrency(kpisExecutivos.mrr)}</p>
-              <p className="text-[11px] text-text-secondary mt-1.5">
-                ARR Anualizado: <strong className="text-text-primary">{formatCurrency(kpisExecutivos.arr)}</strong>
+              <p className="kpi-number mt-2.5">{formatCurrency(kpisExecutivos.mrr)}</p>
+              <p className="text-[11px] text-text-secondary mt-2">
+                ARR Anualizado:{' '}
+                <span className="text-text-primary font-mono font-medium">{formatCurrency(kpisExecutivos.arr)}</span>
               </p>
             </div>
           </div>
 
           {/* LINHA 2 DE INDICADORES DE SAÚDE FINANCEIRA (4 COMPACTOS) */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div className="card p-3.5 border-border">
-              <div className="flex items-center justify-between text-xs text-text-secondary">
-                <span className="font-semibold uppercase text-[10px]">Ponto de Equilíbrio</span>
-                <Target size={14} className="text-gold" />
+            <div className="card p-4">
+              <div className="flex items-center justify-between text-text-secondary">
+                <span className="font-medium uppercase tracking-wider text-[10px]">Ponto de Equilíbrio</span>
+                <Target size={14} className="text-text-secondary" />
               </div>
-              <p className="font-display text-base font-bold text-text-primary mt-1 tabular-nums">
+              <p className="text-base font-semibold text-text-primary mt-1.5 font-mono tabular-nums">
                 {formatCurrency(kpisExecutivos.pontoEquilibrio)}
               </p>
-              <p className="text-[10px] text-text-secondary mt-0.5">
-                <strong className={kpisExecutivos.percBreakEven >= 100 ? 'text-success' : 'text-amber-400'}>
+              <p className="text-[11px] text-text-secondary mt-1">
+                <span className={kpisExecutivos.percBreakEven >= 100 ? 'text-success font-medium' : 'text-warning font-medium'}>
                   {kpisExecutivos.percBreakEven.toFixed(0)}%
-                </strong>{' '}
+                </span>{' '}
                 coberto no período
               </p>
             </div>
 
-            <div className="card p-3.5 border-border">
-              <div className="flex items-center justify-between text-xs text-text-secondary">
-                <span className="font-semibold uppercase text-[10px]">Ticket Médio / Contrato</span>
-                <DollarSign size={14} className="text-success" />
+            <div className="card p-4">
+              <div className="flex items-center justify-between text-text-secondary">
+                <span className="font-medium uppercase tracking-wider text-[10px]">Ticket Médio / Contrato</span>
+                <DollarSign size={14} className="text-text-secondary" />
               </div>
-              <p className="font-display text-base font-bold text-text-primary mt-1 tabular-nums">
+              <p className="text-base font-semibold text-text-primary mt-1.5 font-mono tabular-nums">
                 {formatCurrency(kpisExecutivos.ticketMedioContrato)}
               </p>
-              <p className="text-[10px] text-text-secondary mt-0.5">Valor médio mensal da carteira ativa</p>
+              <p className="text-[11px] text-text-secondary mt-1">Média mensal da carteira ativa</p>
             </div>
 
-            <div className="card p-3.5 border-border">
-              <div className="flex items-center justify-between text-xs text-text-secondary">
-                <span className="font-semibold uppercase text-[10px]">Inadimplência Atual</span>
+            <div className="card p-4">
+              <div className="flex items-center justify-between text-text-secondary">
+                <span className="font-medium uppercase tracking-wider text-[10px]">Inadimplência Atual</span>
                 <AlertTriangle
                   size={14}
-                  className={alertaPendencias.aReceberAtrasado > 0 ? 'text-danger' : 'text-success'}
+                  className={alertaPendencias.aReceberAtrasado > 0 ? 'text-danger' : 'text-text-secondary'}
                 />
               </div>
               <p
-                className={`font-display text-base font-bold mt-1 tabular-nums ${
-                  alertaPendencias.aReceberAtrasado > 0 ? 'text-danger' : 'text-success'
+                className={`text-base font-semibold mt-1.5 font-mono tabular-nums ${
+                  alertaPendencias.aReceberAtrasado > 0 ? 'text-danger' : 'text-text-primary'
                 }`}
               >
                 {formatCurrency(alertaPendencias.aReceberAtrasado)}
               </p>
-              <p className="text-[10px] text-text-secondary mt-0.5">
+              <p className="text-[11px] text-text-secondary mt-1">
                 {kpisExecutivos.taxaInadimplencia.toFixed(1)}% sobre o MRR mensal
               </p>
             </div>
 
-            <div className="card p-3.5 border-border">
-              <div className="flex items-center justify-between text-xs text-text-secondary">
-                <span className="font-semibold uppercase text-[10px]">OPEX Fixo vs Produção</span>
-                <Repeat size={14} className="text-purple-400" />
+            <div className="card p-4">
+              <div className="flex items-center justify-between text-text-secondary">
+                <span className="font-medium uppercase tracking-wider text-[10px]">OPEX Fixo vs Produção</span>
+                <Repeat size={14} className="text-text-secondary" />
               </div>
-              <p className="font-display text-base font-bold text-text-primary mt-1 tabular-nums">
+              <p className="text-base font-semibold text-text-primary mt-1.5 font-mono tabular-nums">
                 {kpisExecutivos.despesas > 0
                   ? `${((kpisExecutivos.despesaFixa / kpisExecutivos.despesas) * 100).toFixed(0)}% Fixo`
                   : '0% Fixo'}
               </p>
-              <p className="text-[10px] text-text-secondary mt-0.5">
+              <p className="text-[11px] text-text-secondary mt-1 truncate">
                 Direto: {formatCurrency(kpisExecutivos.custoDireto)} • OPEX: {formatCurrency(kpisExecutivos.despesaFixa)}
               </p>
             </div>
           </div>
 
           {/* PAINEL DE DIVISÕES DE RECEITA (4 VERTICAIS OFICIAIS + OUTRAS) */}
-          <div className="card p-4 space-y-3">
+          <div className="card p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <h3 className="font-display text-sm font-bold text-text-primary flex items-center gap-2">
-                  <span>Divisões de Receita — Faturamento & MRR por Vertical</span>
+                <h3 className="text-sm font-semibold text-text-primary tracking-tight">
+                  Divisões de Receita — Faturamento & MRR por Vertical
                 </h3>
-                <p className="text-[11px] text-text-secondary">
-                  Clique em uma divisão para filtrar diretamente os lançamentos do extrato abaixo
+                <p className="text-xs text-text-secondary mt-0.5">
+                  Selecione uma vertical para filtrar o extrato operacional abaixo
                 </p>
               </div>
               {divisaoExtratoFiltro !== 'todas' && (
                 <button
                   type="button"
                   onClick={() => setDivisaoExtratoFiltro('todas')}
-                  className="text-xs font-bold text-gold hover:underline self-start sm:self-auto"
+                  className="text-xs font-medium text-brand hover:underline self-start sm:self-auto"
                 >
-                  ✕ Limpar filtro ({divisaoExtratoFiltro})
+                  Limpar filtro ({divisaoExtratoFiltro})
                 </button>
               )}
             </div>
@@ -1218,30 +1208,27 @@ export default function FinanceiroClientView({
                         setDivisaoExtratoFiltro(div.nome)
                       }
                     }}
-                    className={`p-3.5 rounded-xl border text-left transition-all ${
+                    className={`p-3.5 rounded-lg border text-left transition-colors ${
                       isSelected
-                        ? 'border-gold bg-gold-muted shadow-gold-glow'
-                        : 'border-border bg-surface-elevated/60 hover:border-border-hover'
+                        ? 'border-brand bg-brand-muted'
+                        : 'border-border bg-background/60 hover:bg-surface-elevated/70'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-text-primary flex items-center gap-1.5 truncate">
-                        <span>{div.icone}</span>
+                      <span className="text-xs font-medium text-text-primary flex items-center gap-2 truncate">
+                        <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: div.cor }} />
                         <span className="truncate">{div.nome}</span>
                       </span>
-                      <span
-                        className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-surface"
-                        style={{ color: div.cor }}
-                      >
+                      <span className="text-[11px] font-mono font-medium text-text-secondary">
                         {div.percReceita.toFixed(0)}%
                       </span>
                     </div>
 
-                    <p className="font-display text-lg font-bold mt-2 tabular-nums" style={{ color: div.cor }}>
+                    <p className="text-lg font-semibold text-text-primary mt-2.5 font-mono tabular-nums tracking-tight">
                       {formatCurrency(div.receitaPeriodo)}
                     </p>
 
-                    <div className="w-full h-1.5 bg-surface rounded-full overflow-hidden mt-2">
+                    <div className="w-full h-1 bg-surface-elevated rounded-full overflow-hidden mt-2.5">
                       <div
                         className="h-full rounded-full transition-all"
                         style={{
@@ -1251,8 +1238,8 @@ export default function FinanceiroClientView({
                       />
                     </div>
 
-                    <div className="flex items-center justify-between text-[10px] text-text-secondary mt-2">
-                      <span>MRR: <strong>{formatCurrency(div.mrrContratado)}</strong></span>
+                    <div className="flex items-center justify-between text-[11px] text-text-secondary mt-2.5">
+                      <span>MRR: <strong className="text-text-primary font-mono font-medium">{formatCurrency(div.mrrContratado)}</strong></span>
                       <span>{div.qtdContratos} contrato(s)</span>
                     </div>
                   </button>
@@ -1261,9 +1248,9 @@ export default function FinanceiroClientView({
             </div>
 
             {resumoDivisoes[4] && resumoDivisoes[4].receitaPeriodo > 0 && (
-              <div className="flex items-center justify-between pt-2 border-t border-border/60 text-xs text-text-secondary">
+              <div className="flex items-center justify-between pt-3 border-t border-border/70 text-xs text-text-secondary">
                 <span>
-                  ⚡ Outras Receitas & Projetos Extras (Sistemas, Taxas Avulsas, Contratos ainda sem divisão definida):
+                  Outras Receitas & Projetos Extras (Sistemas, taxas avulsas ou contratos sem divisão):
                 </span>
                 <button
                   type="button"
@@ -1275,7 +1262,7 @@ export default function FinanceiroClientView({
                         : 'Outras Receitas / Projetos'
                     )
                   }}
-                  className="font-mono font-bold text-purple-400 hover:underline"
+                  className="font-mono font-medium text-brand hover:underline"
                 >
                   {formatCurrency(resumoDivisoes[4].receitaPeriodo)} ({resumoDivisoes[4].percReceita.toFixed(0)}%)
                 </button>
@@ -1297,8 +1284,8 @@ export default function FinanceiroClientView({
           {/* ═══ EXTRATO OPERACIONAL DE MOVIMENTAÇÕES (COM STATUS, LOTE E TOTALIZADOR) ═══ */}
           <div className="space-y-3">
             {/* Barra de Filtros do Extrato */}
-            <div className="flex flex-col xl:flex-row gap-3 xl:items-center justify-between bg-surface border border-border p-4 rounded-xl">
-              <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-col xl:flex-row gap-3 xl:items-center justify-between bg-surface border border-border p-3.5 rounded-lg">
+              <div className="flex flex-wrap items-center gap-2">
                 <div className="relative min-w-[210px] flex-1 sm:flex-initial">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" size={14} />
                   <input
@@ -1311,12 +1298,12 @@ export default function FinanceiroClientView({
                 </div>
 
                 {/* Tipo */}
-                <div className="flex items-center p-0.5 bg-surface-elevated rounded-lg border border-border text-xs">
+                <div className="flex items-center p-0.5 bg-background rounded-md border border-border text-xs">
                   <button
                     type="button"
                     onClick={() => setTipoFiltro('todos')}
-                    className={`py-1 px-2.5 rounded font-semibold ${
-                      tipoFiltro === 'todos' ? 'bg-surface text-text-primary shadow-sm' : 'text-text-secondary'
+                    className={`py-1 px-2.5 rounded font-medium ${
+                      tipoFiltro === 'todos' ? 'bg-surface-elevated text-text-primary border border-border' : 'text-text-secondary border border-transparent'
                     }`}
                   >
                     Todos
@@ -1324,8 +1311,8 @@ export default function FinanceiroClientView({
                   <button
                     type="button"
                     onClick={() => setTipoFiltro('receita')}
-                    className={`py-1 px-2.5 rounded font-semibold ${
-                      tipoFiltro === 'receita' ? 'bg-success text-black font-bold' : 'text-text-secondary'
+                    className={`py-1 px-2.5 rounded font-medium ${
+                      tipoFiltro === 'receita' ? 'bg-success/15 text-success border border-success/25' : 'text-text-secondary border border-transparent'
                     }`}
                   >
                     Entradas
@@ -1333,8 +1320,8 @@ export default function FinanceiroClientView({
                   <button
                     type="button"
                     onClick={() => setTipoFiltro('despesa')}
-                    className={`py-1 px-2.5 rounded font-semibold ${
-                      tipoFiltro === 'despesa' ? 'bg-danger text-white font-bold' : 'text-text-secondary'
+                    className={`py-1 px-2.5 rounded font-medium ${
+                      tipoFiltro === 'despesa' ? 'bg-danger/15 text-danger border border-danger/25' : 'text-text-secondary border border-transparent'
                     }`}
                   >
                     Saídas
@@ -1342,21 +1329,21 @@ export default function FinanceiroClientView({
                 </div>
 
                 {/* Situação */}
-                <div className="flex items-center p-0.5 bg-surface-elevated rounded-lg border border-border text-xs">
+                <div className="flex items-center p-0.5 bg-background rounded-md border border-border text-xs">
                   <button
                     type="button"
                     onClick={() => setStatusExtratoFiltro('todos')}
-                    className={`py-1 px-2.5 rounded font-semibold ${
-                      statusExtratoFiltro === 'todos' ? 'bg-surface text-text-primary shadow-sm' : 'text-text-secondary'
+                    className={`py-1 px-2.5 rounded font-medium ${
+                      statusExtratoFiltro === 'todos' ? 'bg-surface-elevated text-text-primary border border-border' : 'text-text-secondary border border-transparent'
                     }`}
                   >
-                    Pagos + Pend.
+                    Todos Status
                   </button>
                   <button
                     type="button"
                     onClick={() => setStatusExtratoFiltro('pago')}
-                    className={`py-1 px-2.5 rounded font-semibold ${
-                      statusExtratoFiltro === 'pago' ? 'bg-emerald-500/20 text-emerald-400 font-bold' : 'text-text-secondary'
+                    className={`py-1 px-2.5 rounded font-medium ${
+                      statusExtratoFiltro === 'pago' ? 'bg-success/15 text-success border border-success/25' : 'text-text-secondary border border-transparent'
                     }`}
                   >
                     Liquidados
@@ -1364,8 +1351,8 @@ export default function FinanceiroClientView({
                   <button
                     type="button"
                     onClick={() => setStatusExtratoFiltro('pendente')}
-                    className={`py-1 px-2.5 rounded font-semibold ${
-                      statusExtratoFiltro === 'pendente' ? 'bg-amber-500/20 text-amber-400 font-bold' : 'text-text-secondary'
+                    className={`py-1 px-2.5 rounded font-medium ${
+                      statusExtratoFiltro === 'pendente' ? 'bg-warning/15 text-warning border border-warning/25' : 'text-text-secondary border border-transparent'
                     }`}
                   >
                     Pendentes
@@ -1380,22 +1367,22 @@ export default function FinanceiroClientView({
                     setDivisaoExtratoFiltro(v)
                     if (v !== 'todas') setTipoFiltro('receita')
                   }}
-                  className="input py-1.5 pr-7 text-xs bg-surface-elevated font-medium max-w-[185px]"
+                  className="input py-1.5 pr-7 text-xs bg-background font-medium max-w-[185px]"
                 >
                   <option value="todas">Divisão: Todas</option>
                   {DIVISOES_RECEITA_OFICIAIS.map(d => (
                     <option key={d.nome} value={d.nome}>
-                      {d.icone} {d.nome}
+                      {d.nome}
                     </option>
                   ))}
-                  <option value="Outras Receitas / Projetos">⚡ Outras / Projetos</option>
+                  <option value="Outras Receitas / Projetos">Outras / Projetos</option>
                 </select>
 
                 {/* Categoria */}
                 <select
                   value={categoriaFiltro}
                   onChange={e => setCategoriaFiltro(e.target.value)}
-                  className="input py-1.5 pr-7 text-xs bg-surface-elevated font-medium max-w-[170px]"
+                  className="input py-1.5 pr-7 text-xs bg-background font-medium max-w-[170px]"
                 >
                   <option value="todos">Categoria: Todas</option>
                   {categorias.map(c => (
@@ -1409,7 +1396,7 @@ export default function FinanceiroClientView({
                 <select
                   value={clienteExtratoFiltro}
                   onChange={e => setClienteExtratoFiltro(e.target.value)}
-                  className="input py-1.5 pr-7 text-xs bg-surface-elevated font-medium max-w-[170px]"
+                  className="input py-1.5 pr-7 text-xs bg-background font-medium max-w-[170px]"
                 >
                   <option value="todos">Cliente: Todos</option>
                   {clientes.map(c => (
@@ -1427,9 +1414,9 @@ export default function FinanceiroClientView({
 
             {/* Barra de Ações em Lote quando há seleção */}
             {selectedIds.length > 0 && !isVisualizador && (
-              <div className="p-3 rounded-xl bg-gold-muted border border-gold/40 flex flex-wrap items-center justify-between gap-3 animate-fade-in">
-                <span className="text-xs font-bold text-gold">
-                  ✓ {selectedIds.length} lançamento(s) selecionado(s)
+              <div className="p-3 rounded-lg bg-brand-muted border border-brand/30 flex flex-wrap items-center justify-between gap-3 animate-fade-in">
+                <span className="text-xs font-medium text-text-primary">
+                  {selectedIds.length} lançamento(s) selecionado(s)
                 </span>
                 <div className="flex items-center gap-2">
                   <button
@@ -1448,7 +1435,7 @@ export default function FinanceiroClientView({
                     className="btn-danger text-xs py-1.5 px-3 flex items-center gap-1.5"
                   >
                     <Trash2 size={13} />
-                    <span>Excluir Selecionados</span>
+                    <span>Excluir</span>
                   </button>
                   <button
                     type="button"
@@ -1466,9 +1453,9 @@ export default function FinanceiroClientView({
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
                   <thead>
-                    <tr className="border-b border-border bg-surface text-[10px] uppercase tracking-wider text-text-secondary">
+                    <tr className="border-b border-border bg-surface-elevated/60 text-[10px] font-medium uppercase tracking-wider text-text-secondary">
                       {!isVisualizador && (
-                        <th className="py-3.5 pl-4 pr-2 w-8">
+                        <th className="py-3 pl-4 pr-2 w-8">
                           <input
                             type="checkbox"
                             checked={allVisibleSelected}
@@ -1477,20 +1464,20 @@ export default function FinanceiroClientView({
                           />
                         </th>
                       )}
-                      <th className="text-left px-4 py-3.5">Data</th>
-                      <th className="text-left px-4 py-3.5">Situação</th>
-                      <th className="text-left px-4 py-3.5">Descrição</th>
-                      <th className="text-left px-4 py-3.5">Unidade</th>
-                      <th className="text-left px-4 py-3.5">Categoria</th>
-                      <th className="text-left px-4 py-3.5">Cliente / Projeto</th>
-                      <th className="text-right px-4 py-3.5">Valor</th>
-                      {!isVisualizador && <th className="text-right px-5 py-3.5">Ações</th>}
+                      <th className="text-left px-4 py-3">Data</th>
+                      <th className="text-left px-4 py-3">Situação</th>
+                      <th className="text-left px-4 py-3">Descrição</th>
+                      <th className="text-left px-4 py-3">Unidade</th>
+                      <th className="text-left px-4 py-3">Categoria</th>
+                      <th className="text-left px-4 py-3">Cliente / Projeto</th>
+                      <th className="text-right px-4 py-3">Valor</th>
+                      {!isVisualizador && <th className="text-right px-5 py-3">Ações</th>}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-border">
+                  <tbody className="divide-y divide-border/80">
                     {lancamentosExtrato.length === 0 ? (
                       <tr>
-                        <td colSpan={isVisualizador ? 7 : 9} className="px-5 py-12 text-center text-text-secondary italic">
+                        <td colSpan={isVisualizador ? 7 : 9} className="px-5 py-12 text-center text-text-secondary">
                           Nenhum lançamento encontrado para os filtros atuais.
                         </td>
                       </tr>
@@ -1506,8 +1493,8 @@ export default function FinanceiroClientView({
                         return (
                           <tr
                             key={l.id}
-                            className={`hover:bg-surface-elevated/40 transition-colors ${
-                              isSel ? 'bg-gold/[0.06]' : !pago ? 'bg-amber-500/[0.02]' : ''
+                            className={`hover:bg-surface-elevated/50 transition-colors ${
+                              isSel ? 'bg-brand-muted/50' : ''
                             }`}
                           >
                             {!isVisualizador && (
@@ -1525,17 +1512,17 @@ export default function FinanceiroClientView({
                             </td>
                             <td className="px-4 py-3 whitespace-nowrap">
                               {pago ? (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium bg-success/10 text-success border border-success/20">
                                   <CheckCircle2 size={11} />
                                   <span>Liquidado</span>
                                 </span>
                               ) : atrasado ? (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-danger/15 text-danger border border-danger/30">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium bg-danger/10 text-danger border border-danger/20">
                                   <AlertTriangle size={11} />
                                   <span>Vencido</span>
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium bg-warning/10 text-warning border border-warning/20">
                                   <Clock size={11} />
                                   <span>Pendente</span>
                                 </span>
@@ -1545,7 +1532,7 @@ export default function FinanceiroClientView({
                               <div className="flex items-center gap-1.5">
                                 <span>{l.descricao}</span>
                                 {l.is_recorrente && (
-                                  <span className="text-[9px] px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30 font-bold">
+                                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-surface-elevated text-text-secondary border border-border font-medium">
                                     Fixo
                                   </span>
                                 )}
@@ -1554,7 +1541,7 @@ export default function FinanceiroClientView({
                                     href={l.comprovante_url}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="text-gold hover:underline inline-flex items-center"
+                                    className="text-brand hover:underline inline-flex items-center"
                                     title="Abrir comprovante"
                                   >
                                     <ExternalLink size={12} />
@@ -1563,28 +1550,16 @@ export default function FinanceiroClientView({
                               </div>
                             </td>
                             <td className="px-4 py-3 whitespace-nowrap">
-                              {emp === 'jota_tech' && (
-                                <span className="badge border border-cyan-500/30 bg-cyan-500/10 text-cyan-400 text-[10px]">
-                                  💻 Tech
-                                </span>
-                              )}
-                              {emp === 'holding' && (
-                                <span className="badge border border-purple-500/30 bg-purple-500/10 text-purple-400 text-[10px]">
-                                  🏢 Holding
-                                </span>
-                              )}
-                              {emp === 'jota_esportivo' && (
-                                <span className="badge border border-gold/30 bg-gold-muted text-gold text-[10px]">
-                                  ⚽ Esportivo
-                                </span>
-                              )}
+                              <span className="badge-secondary text-[10px]">
+                                {emp === 'jota_tech' ? 'Jota Tech' : emp === 'holding' ? 'Holding' : 'Jota Esportivo'}
+                              </span>
                             </td>
                             <td className="px-4 py-3">
                               {l.categoria ? (
                                 <span className="flex items-center gap-1.5">
                                   <span
                                     className="w-2 h-2 rounded-full shrink-0"
-                                    style={{ backgroundColor: l.categoria.cor || '#C9A84C' }}
+                                    style={{ backgroundColor: l.categoria.cor || '#3B82F6' }}
                                   />
                                   <span className="text-text-secondary">{l.categoria.nome}</span>
                                 </span>
@@ -1596,8 +1571,8 @@ export default function FinanceiroClientView({
                               {l.cliente?.nome || l.projeto?.nome || '—'}
                             </td>
                             <td
-                              className={`px-4 py-3 text-right font-display font-bold tabular-nums text-sm whitespace-nowrap ${
-                                l.tipo === 'receita' ? 'text-success' : 'text-danger'
+                              className={`px-4 py-3 text-right font-mono font-medium tabular-nums text-xs whitespace-nowrap ${
+                                l.tipo === 'receita' ? 'text-success' : 'text-text-primary'
                               }`}
                             >
                               {l.tipo === 'despesa' ? '−' : '+'}
@@ -1610,7 +1585,7 @@ export default function FinanceiroClientView({
                                     <button
                                       type="button"
                                       onClick={() => handleDarBaixaRapidaExtrato(l)}
-                                      className="p-1.5 text-emerald-400 hover:bg-emerald-500/15 rounded-lg transition-colors"
+                                      className="p-1.5 text-success hover:bg-success/10 rounded-md transition-colors"
                                       title="Dar Baixa / Marcar como Liquidado"
                                     >
                                       <Check size={14} />
@@ -1619,7 +1594,7 @@ export default function FinanceiroClientView({
                                   <button
                                     type="button"
                                     onClick={() => handleEditarLancamento(l)}
-                                    className="p-1.5 text-text-secondary hover:text-text-primary rounded-lg hover:bg-surface transition-colors"
+                                    className="p-1.5 text-text-secondary hover:text-text-primary rounded-md hover:bg-surface-elevated transition-colors"
                                     title="Editar Lançamento"
                                   >
                                     <Edit2 size={13} />
@@ -1627,7 +1602,7 @@ export default function FinanceiroClientView({
                                   <button
                                     type="button"
                                     onClick={() => handleExcluirLancamento(l.id, l.descricao)}
-                                    className="p-1.5 text-text-secondary hover:text-danger rounded-lg hover:bg-danger/10 transition-colors"
+                                    className="p-1.5 text-text-secondary hover:text-danger rounded-md hover:bg-danger/10 transition-colors"
                                     title="Excluir Lançamento"
                                   >
                                     <Trash2 size={13} />
@@ -1645,20 +1620,20 @@ export default function FinanceiroClientView({
 
               {/* Rodapé Totalizador Dinâmico da Tabela */}
               {lancamentosExtrato.length > 0 && (
-                <div className="px-5 py-3.5 bg-surface-elevated border-t border-border flex flex-wrap items-center justify-between gap-4 text-xs">
-                  <span className="text-text-secondary font-medium">
-                    Resumo dos <strong>{lancamentosExtrato.length}</strong> lançamentos listados:
+                <div className="px-5 py-3 bg-surface-elevated/60 border-t border-border flex flex-wrap items-center justify-between gap-4 text-xs">
+                  <span className="text-text-secondary">
+                    Resumo de <strong className="text-text-primary">{lancamentosExtrato.length}</strong> lançamento(s):
                   </span>
                   <div className="flex flex-wrap items-center gap-5 font-mono tabular-nums">
-                    <span>
-                      Entradas: <strong className="text-success">+{formatCurrency(totaisExtrato.entradas)}</strong>
+                    <span className="text-text-secondary">
+                      Entradas: <strong className="text-success font-medium">+{formatCurrency(totaisExtrato.entradas)}</strong>
                     </span>
-                    <span>
-                      Saídas: <strong className="text-danger">−{formatCurrency(totaisExtrato.saidas)}</strong>
+                    <span className="text-text-secondary">
+                      Saídas: <strong className="text-text-primary font-medium">−{formatCurrency(totaisExtrato.saidas)}</strong>
                     </span>
-                    <span className="border-l border-border pl-4 font-display text-sm">
-                      Saldo Lista:{' '}
-                      <strong className={totaisExtrato.saldo >= 0 ? 'text-gold' : 'text-danger'}>
+                    <span className="border-l border-border pl-4 text-text-secondary">
+                      Saldo:{' '}
+                      <strong className={totaisExtrato.saldo >= 0 ? 'text-text-primary font-semibold' : 'text-danger font-semibold'}>
                         {formatCurrency(totaisExtrato.saldo)}
                       </strong>
                     </span>
@@ -1819,16 +1794,16 @@ function TabButton({
     <button
       type="button"
       onClick={onClick}
-      className={`py-3.5 px-3.5 text-xs font-bold transition-all border-b-2 whitespace-nowrap flex items-center gap-2 ${
+      className={`py-3 px-3 text-xs font-medium transition-colors border-b-2 whitespace-nowrap flex items-center gap-1.5 ${
         active
-          ? 'border-gold text-gold'
+          ? 'border-brand text-text-primary'
           : 'border-transparent text-text-secondary hover:text-text-primary'
       }`}
     >
-      {icon}
+      <span className={active ? 'text-brand' : 'text-text-secondary'}>{icon}</span>
       <span>{label}</span>
       {badge && (
-        <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold ${badgeClass || ''}`}>
+        <span className={`text-[10px] px-1.5 py-0.5 rounded font-mono font-medium ${badgeClass || ''}`}>
           {badge}
         </span>
       )}

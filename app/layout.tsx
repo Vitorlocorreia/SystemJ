@@ -1,9 +1,22 @@
 import type { Metadata, Viewport } from 'next'
+import { Inter, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
 
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-inter',
+  display: 'swap',
+})
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  variable: '--font-jetbrains-mono',
+  display: 'swap',
+})
+
 export const metadata: Metadata = {
-  title: 'Grupo Jota — Sistema Interno',
-  description: 'Sistema operacional e financeiro do Grupo Jota',
+  title: 'Grupo Jota — Sistema Corporativo',
+  description: 'Plataforma operacional e financeira do Grupo Jota',
   icons: {
     icon: '/favicon.png',
     apple: '/icon.png',
@@ -23,8 +36,8 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="pt-BR" className="dark">
-      <body className="bg-background text-text-primary antialiased">
+    <html lang="pt-BR" className={`dark ${inter.variable} ${jetbrainsMono.variable}`}>
+      <body className="bg-background text-text-primary font-sans antialiased selection:bg-brand/25 selection:text-text-primary">
         {children}
       </body>
     </html>

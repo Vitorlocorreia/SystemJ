@@ -344,7 +344,7 @@ export default function FinanceiroFiscal({
             type="button"
             onClick={() => setSubAba('simulador')}
             className={`py-1.5 px-3 rounded-md font-bold flex items-center gap-1.5 whitespace-nowrap transition-all ${
-              subAba === 'simulador' ? 'bg-gold text-black shadow-gold-glow' : 'text-text-secondary hover:text-text-primary'
+              subAba === 'simulador' ? 'bg-brand text-white' : 'text-text-secondary hover:text-text-primary'
             }`}
           >
             <Calculator size={14} />
@@ -354,7 +354,7 @@ export default function FinanceiroFiscal({
             type="button"
             onClick={() => setSubAba('danfse')}
             className={`py-1.5 px-3 rounded-md font-bold flex items-center gap-1.5 whitespace-nowrap transition-all ${
-              subAba === 'danfse' ? 'bg-gold text-black shadow-gold-glow' : 'text-text-secondary hover:text-text-primary'
+              subAba === 'danfse' ? 'bg-brand text-white' : 'text-text-secondary hover:text-text-primary'
             }`}
           >
             <FileCode2 size={14} />
@@ -364,7 +364,7 @@ export default function FinanceiroFiscal({
             type="button"
             onClick={() => setSubAba('config')}
             className={`py-1.5 px-3 rounded-md font-bold flex items-center gap-1.5 whitespace-nowrap transition-all ${
-              subAba === 'config' ? 'bg-gold text-black shadow-gold-glow' : 'text-text-secondary hover:text-text-primary'
+              subAba === 'config' ? 'bg-brand text-white' : 'text-text-secondary hover:text-text-primary'
             }`}
           >
             <Settings2 size={14} />
@@ -391,9 +391,9 @@ export default function FinanceiroFiscal({
                   onChange={e => setEmpresaSim(e.target.value as EmpresaGrupo)}
                   className="input text-xs"
                 >
-                  <option value="jota_esportivo">⚽ Jota Esportivo (Simples Nacional)</option>
-                  <option value="jota_tech">💻 Jota Tech (Simulação Futuro CNPJ)</option>
-                  <option value="holding">🏢 Holding</option>
+                  <option value="jota_esportivo">Jota Esportivo (Simples Nacional)</option>
+                  <option value="jota_tech">Jota Tech (Simulação Futuro CNPJ)</option>
+                  <option value="holding">Holding</option>
                 </select>
               </div>
 
@@ -701,7 +701,7 @@ export default function FinanceiroFiscal({
               type="button"
               disabled={gerandoDanfse}
               onClick={handleGerarDanfse}
-              className="btn-primary w-full py-2.5 text-xs font-bold flex items-center justify-center gap-2 shadow-gold-glow"
+              className="btn-primary w-full py-2.5 text-xs font-medium flex items-center justify-center gap-2"
             >
               <FileDown size={15} />
               <span>{gerandoDanfse ? 'Processando XML...' : 'Interpretar XML & Gerar DANFSe PDF'}</span>
@@ -792,10 +792,10 @@ export default function FinanceiroFiscal({
                     type="button"
                     onClick={() => setEmpresaConfigTab(emp)}
                     className={`py-1 px-2.5 rounded font-bold ${
-                      empresaConfigTab === emp ? 'bg-gold text-black' : 'text-text-secondary hover:text-text-primary'
+                      empresaConfigTab === emp ? 'bg-brand text-white' : 'text-text-secondary hover:text-text-primary'
                     }`}
                   >
-                    {emp === 'jota_esportivo' ? '⚽ Esportivo' : emp === 'jota_tech' ? '💻 Tech' : '🏢 Holding'}
+                    {emp === 'jota_esportivo' ? 'Jota Esportivo' : emp === 'jota_tech' ? 'Jota Tech' : 'Holding'}
                   </button>
                 ))}
               </div>
