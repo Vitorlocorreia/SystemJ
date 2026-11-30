@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import Link from 'next/link'
 import * as XLSX from 'xlsx'
 import { createClient } from '@/lib/supabase/client'
@@ -31,6 +31,7 @@ import {
   Target,
   Repeat,
   Check,
+  Landmark,
 } from 'lucide-react'
 import { formatCurrency, formatDate } from '@/lib/utils'
 import {
@@ -57,6 +58,11 @@ import type {
   Cobranca,
 } from '@/types'
 
+import {
+  DEFAULT_CONFIG_FISCAL_GRUPO,
+  loadConfigFiscalLocal,
+  type ConfigFiscalGrupo,
+} from '@/lib/fiscal-utils'
 import FinanceiroGraficos from './FinanceiroGraficos'
 import FinanceiroDRE from './FinanceiroDRE'
 import FinanceiroRentabilidade from './FinanceiroRentabilidade'
@@ -64,6 +70,7 @@ import FinanceiroContratos from './FinanceiroContratos'
 import FinanceiroDespesas from './FinanceiroDespesas'
 import FinanceiroPrevisao from './FinanceiroPrevisao'
 import FinanceiroLembretes from './FinanceiroLembretes'
+import FinanceiroFiscal from './FinanceiroFiscal'
 import LancamentoModal from './LancamentoModal'
 import CategoriasModal from './CategoriasModal'
 
@@ -86,6 +93,7 @@ type TabType =
   | 'contratos'
   | 'despesas'
   | 'previsao'
+  | 'fiscal'
 
 export default function FinanceiroClientView({
   lancamentosIniciais,
@@ -102,6 +110,11 @@ export default function FinanceiroClientView({
   const [clientes, setClientes] = useState<Cliente[]>(clientesIniciais)
   const [cobrancas, setCobrancas] = useState<Cobranca[]>(cobrancasIniciais)
   const [projetos] = useState<Projeto[]>(projetosIniciais)
+  const [configFiscal, setConfigFiscal] = useState<ConfigFiscalGrupo>(DEFAULT_CONFIG_FISCAL_GRUPO)
+
+  useEffect(() => {
+    setConfigFiscal(loadConfigFiscalLocal())
+  }, [])
 
   // Controles Globais da Controladoria
   const now = new Date()
@@ -958,6 +971,14 @@ export default function FinanceiroClientView({
           badge="3-12m"
           badgeClass="bg-cyan-500/10 text-cyan-400 border border-cyan-500/20"
         />
+        <TabButton
+          active={abaAtiva === 'fiscal'}
+          onClick={() => setAbaAtiva('fiscal')}
+          icon={<Landmark size={14} />}
+          label="Fiscal & NFS-e"
+          badge="RTC"
+          badgeClass="bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+        />
       </div>
 
       {/* ═══ ABA 1: PAINEL EXECUTIVO BI & EXTRATO OPERACIONAL ═══ */}
@@ -1656,6 +1677,8 @@ export default function FinanceiroClientView({
           lancamentosPeriodoAnterior={lancamentosPeriodoAnterior}
           lancamentosHistoricoEmpresa={lancamentosHistoricoEmpresa}
           clientes={clientes}
+          configFiscal={configFiscal}
+          empresaFiltro={empresaFiltro}
           periodoLabel={intervalo.label}
           periodoAnteriorLabel={intervalo.labelAnterior}
           regime={regime}
@@ -1735,6 +1758,17 @@ export default function FinanceiroClientView({
           clientes={clientes}
           lancamentos={lancamentos}
           filtroEmpresaGlobal={empresaFiltro}
+        />
+      )}
+
+      {/* ═══ ABA 8: CENTRAL FISCAL, REFORMA TRIBUTÁRIA & DANFSe ═══ */}
+      {abaAtiva === 'fiscal' && (
+        <FinanceiroFiscal
+          clientes={clientes}
+          lancamentos={lancamentos}
+          configFiscal={configFiscal}
+          onConfigFiscalChange={setConfigFiscal}
+          empresaFiltroGlobal={empresaFiltro}
         />
       )}
 

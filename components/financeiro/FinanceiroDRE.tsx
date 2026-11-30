@@ -22,6 +22,11 @@ import {
   DIVISOES_RECEITA_OFICIAIS,
   type RegimeContabil,
 } from '@/lib/financeiro-utils'
+import {
+  calcularTributosOperacao,
+  DEFAULT_CONFIG_FISCAL_GRUPO,
+  type ConfigFiscalGrupo,
+} from '@/lib/fiscal-utils'
 import type { Lancamento, Cliente } from '@/types'
 
 interface FinanceiroDREProps {
@@ -29,6 +34,8 @@ interface FinanceiroDREProps {
   lancamentosPeriodoAnterior: Lancamento[]
   lancamentosHistoricoEmpresa: Lancamento[]
   clientes?: Cliente[]
+  configFiscal?: ConfigFiscalGrupo
+  empresaFiltro?: string
   periodoLabel: string
   periodoAnteriorLabel: string
   regime: RegimeContabil
@@ -39,11 +46,14 @@ export default function FinanceiroDRE({
   lancamentosPeriodoAnterior,
   lancamentosHistoricoEmpresa,
   clientes = [],
+  configFiscal = DEFAULT_CONFIG_FISCAL_GRUPO,
+  empresaFiltro = 'todos',
   periodoLabel,
   periodoAnteriorLabel,
   regime,
 }: FinanceiroDREProps) {
   const [visao, setVisao] = useState<'comparativa' | 'mensal_6m'>('comparativa')
+  const [exibirProvisaoFiscal, setExibirProvisaoFiscal] = useState(true)
   const [expandedCodes, setExpandedCodes] = useState<Record<string, boolean>>({
     '1': true,
     '2': true,
@@ -56,6 +66,31 @@ export default function FinanceiroDRE({
 
   const dreAtual = useMemo(() => calcularDRE(lancamentosPeriodo, clientes), [lancamentosPeriodo, clientes])
   const dreAnterior = useMemo(() => calcularDRE(lancamentosPeriodoAnterior, clientes), [lancamentosPeriodoAnterior, clientes])
+
+  // Cálculo de Provisão Tributária (Simples Nacional DAS + Reforma Tributária CBS/IBS) sobre a Receita do Período
+  const provisaoFiscal = useMemo(() => {
+    const empKey =
+      empresaFiltro === 'jota_tech'
+        ? 'jota_tech'
+        : empresaFiltro === 'holding'
+        ? 'holding'
+        : 'jota_esportivo'
+    const cfg = configFiscal[empKey]
+    const receitaAnualizadaAuto = lancamentosHistoricoEmpresa
+      .filter(l => l.tipo === 'receita' && l.status !== 'cancelado')
+      .reduce((s, l) => s + Number(l.valor || 0), 0)
+
+    const calc = calcularTributosOperacao({
+      valorOperacao: dreAtual.receitaBruta,
+      config: cfg,
+      rbt12Auto: Math.max(180_000, receitaAnualizadaAuto),
+    })
+
+    const resultadoPosImpostos = dreAtual.resultadoLiquido - calc.totalTributosProvisionado
+    const margemPosImpostos = dreAtual.receitaBruta > 0 ? (resultadoPosImpostos / dreAtual.receitaBruta) * 100 : 0
+
+    return { calc, cfg, resultadoPosImpostos, margemPosImpostos }
+  }, [dreAtual, configFiscal, empresaFiltro, lancamentosHistoricoEmpresa])
 
   // Ponto de Equilíbrio Contábil (Break-Even = Despesas Fixas / Índice de Margem de Contribuição)
   const breakEven = useMemo(() => {
@@ -129,29 +164,88 @@ export default function FinanceiroDRE({
           </div>
         </div>
 
-        <div className="flex items-center p-1 bg-surface-elevated rounded-lg border border-border text-xs self-start md:self-auto">
+        <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
           <button
             type="button"
-            onClick={() => setVisao('comparativa')}
-            className={`py-1.5 px-3 rounded-md font-bold flex items-center gap-1.5 transition-all ${
-              visao === 'comparativa' ? 'bg-gold text-black shadow-gold-glow' : 'text-text-secondary hover:text-text-primary'
+            onClick={() => setExibirProvisaoFiscal(v => !v)}
+            className={`py-1.5 px-3 rounded-lg border text-xs font-bold transition-all ${
+              exibirProvisaoFiscal
+                ? 'border-cyan-500/40 bg-cyan-500/15 text-cyan-300'
+                : 'border-border bg-surface-elevated text-text-secondary hover:text-text-primary'
             }`}
           >
-            <ListTree size={14} />
-            <span>DRE Analítica ({periodoLabel})</span>
+            🧾 Provisão Fiscal: {exibirProvisaoFiscal ? 'Ativa' : 'Oculta'}
           </button>
-          <button
-            type="button"
-            onClick={() => setVisao('mensal_6m')}
-            className={`py-1.5 px-3 rounded-md font-bold flex items-center gap-1.5 transition-all ${
-              visao === 'mensal_6m' ? 'bg-gold text-black shadow-gold-glow' : 'text-text-secondary hover:text-text-primary'
-            }`}
-          >
-            <Columns size={14} />
-            <span>Matriz 6 Meses</span>
-          </button>
+
+          <div className="flex items-center p-1 bg-surface-elevated rounded-lg border border-border text-xs">
+            <button
+              type="button"
+              onClick={() => setVisao('comparativa')}
+              className={`py-1.5 px-3 rounded-md font-bold flex items-center gap-1.5 transition-all ${
+                visao === 'comparativa' ? 'bg-gold text-black shadow-gold-glow' : 'text-text-secondary hover:text-text-primary'
+              }`}
+            >
+              <ListTree size={14} />
+              <span>DRE Analítica ({periodoLabel})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setVisao('mensal_6m')}
+              className={`py-1.5 px-3 rounded-md font-bold flex items-center gap-1.5 transition-all ${
+                visao === 'mensal_6m' ? 'bg-gold text-black shadow-gold-glow' : 'text-text-secondary hover:text-text-primary'
+              }`}
+            >
+              <Columns size={14} />
+              <span>Matriz 6 Meses</span>
+            </button>
+          </div>
         </div>
       </div>
+
+      {/* Faixa de Impacto Tributário (Simples Nacional DAS + Reforma Tributária CBS/IBS) */}
+      {exibirProvisaoFiscal && provisaoFiscal.calc.regime !== 'nao_constituida' && dreAtual.receitaBruta > 0 && (
+        <div className="p-4 rounded-xl bg-surface border border-cyan-500/30 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-xs font-bold text-cyan-400 uppercase tracking-wider">
+                🧾 Provisão Fiscal Estimada ({provisaoFiscal.cfg.regime === 'simples_nacional' ? 'Simples Nacional' : 'Regime Regular'})
+              </span>
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">
+                Alíquota Efetiva: {provisaoFiscal.calc.aliquotaTotalEfetiva.toFixed(2)}%
+              </span>
+              {provisaoFiscal.calc.anexoAplicado && (
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-surface-elevated text-text-secondary border border-border">
+                  {provisaoFiscal.calc.anexoAplicado === 'anexo_iii' ? 'Anexo III' : 'Anexo V'} • Faixa {provisaoFiscal.calc.faixaSimples}
+                </span>
+              )}
+            </div>
+            <p className="text-[11px] text-text-secondary">
+              Referência RTC {provisaoFiscal.calc.anoReferencia}: CBS ({provisaoFiscal.calc.aliquotaCbs}%) = {formatCurrency(provisaoFiscal.calc.valorCbs)} • IBS ({provisaoFiscal.calc.aliquotaIbs}%) = {formatCurrency(provisaoFiscal.calc.valorIbs)} ({provisaoFiscal.calc.faseRtc})
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-5 text-xs shrink-0">
+            <div>
+              <span className="text-[10px] text-text-secondary uppercase block">Tributos Provisionados</span>
+              <strong className="font-display text-sm text-danger tabular-nums">
+                −{formatCurrency(provisaoFiscal.calc.totalTributosProvisionado)}
+              </strong>
+            </div>
+            <div className="border-l border-border pl-4">
+              <span className="text-[10px] text-text-secondary uppercase block">Receita Líquida Real</span>
+              <strong className="font-display text-sm text-success tabular-nums">
+                {formatCurrency(provisaoFiscal.calc.receitaLiquidaAposImpostos)}
+              </strong>
+            </div>
+            <div className="border-l border-border pl-4">
+              <span className="text-[10px] text-gold uppercase block font-bold">Lucro Pós-Impostos</span>
+              <strong className={`font-display text-base tabular-nums ${provisaoFiscal.resultadoPosImpostos >= 0 ? 'text-gold' : 'text-danger'}`}>
+                {formatCurrency(provisaoFiscal.resultadoPosImpostos)} ({provisaoFiscal.margemPosImpostos.toFixed(1)}%)
+              </strong>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Cards Executivos da DRE: Margem Bruta, OPEX, EBITDA e Ponto de Equilíbrio */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
