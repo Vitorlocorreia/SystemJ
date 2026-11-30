@@ -302,14 +302,14 @@ export default function GestorNotificationBell() {
           {/* Header do Popover */}
           <div className="p-3.5 border-b border-border bg-surface-elevated flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="p-1.5 rounded-md bg-brand-muted text-brand">
+              <div className="p-1.5 rounded-md bg-surface text-text-primary border border-border">
                 <Bell size={15} />
               </div>
               <div>
                 <h3 className="text-xs font-semibold text-text-primary flex items-center gap-1.5">
                   <span>Central de Pendências</span>
                   {isMola && (
-                    <span className="text-[10px] font-medium text-brand bg-brand-muted px-1.5 py-0.5 rounded border border-brand/25">
+                    <span className="text-[10px] font-medium text-text-secondary bg-surface px-1.5 py-0.5 rounded border border-border">
                       Jota Esportivo
                     </span>
                   )}

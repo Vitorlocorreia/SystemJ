@@ -315,7 +315,7 @@ export default function FinanceiroGraficos({
                 type="button"
                 onClick={() => setHorizonteHistorico(6)}
                 className={`py-1 px-2.5 rounded-md font-bold transition-all ${
-                  horizonteHistorico === 6 ? 'bg-brand text-white' : 'text-text-secondary hover:text-text-primary'
+                  horizonteHistorico === 6 ? 'bg-text-primary text-background' : 'text-text-secondary hover:text-text-primary'
                 }`}
               >
                 6 Meses
@@ -324,7 +324,7 @@ export default function FinanceiroGraficos({
                 type="button"
                 onClick={() => setHorizonteHistorico(12)}
                 className={`py-1 px-2.5 rounded-md font-bold transition-all ${
-                  horizonteHistorico === 12 ? 'bg-brand text-white' : 'text-text-secondary hover:text-text-primary'
+                  horizonteHistorico === 12 ? 'bg-text-primary text-background' : 'text-text-secondary hover:text-text-primary'
                 }`}
               >
                 12 Meses
@@ -358,9 +358,9 @@ export default function FinanceiroGraficos({
                   type="monotone"
                   dataKey="resultado"
                   name="Resultado Líquido"
-                  stroke="#3B82F6"
+                  stroke="#E4E4E7"
                   strokeWidth={2.5}
-                  dot={{ r: 3.5, fill: '#3B82F6', strokeWidth: 0 }}
+                  dot={{ r: 3.5, fill: '#E4E4E7', strokeWidth: 0 }}
                   activeDot={{ r: 6 }}
                 />
               </ComposedChart>
@@ -388,7 +388,7 @@ export default function FinanceiroGraficos({
                 type="button"
                 onClick={() => setTipoDonut('divisoes')}
                 className={`py-1 px-2 rounded font-bold transition-all ${
-                  tipoDonut === 'divisoes' ? 'bg-brand text-white' : 'text-text-secondary hover:text-text-primary'
+                  tipoDonut === 'divisoes' ? 'bg-text-primary text-background' : 'text-text-secondary hover:text-text-primary'
                 }`}
               >
                 Divisões
@@ -529,7 +529,7 @@ export default function FinanceiroGraficos({
                     type="monotone"
                     dataKey="projetado"
                     name="Projetado (c/ Pendentes)"
-                    stroke="#3B82F6"
+                    stroke="#E4E4E7"
                     strokeDasharray="4 4"
                     strokeWidth={1.8}
                     dot={false}

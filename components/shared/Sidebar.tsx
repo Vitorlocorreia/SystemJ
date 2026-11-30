@@ -139,7 +139,7 @@ export default function Sidebar() {
               >
                 <Icon
                   size={16}
-                  className={cn('shrink-0', isActive ? 'text-brand' : 'text-text-secondary')}
+                  className={cn('shrink-0', isActive ? 'text-text-primary' : 'text-text-secondary')}
                 />
                 {!collapsed && <span className="truncate">{label}</span>}
               </Link>
@@ -307,7 +307,7 @@ export default function Sidebar() {
               >
                 <Icon
                   size={17}
-                  className={cn(isActive ? 'text-brand' : 'text-text-secondary')}
+                  className={cn(isActive ? 'text-text-primary' : 'text-text-secondary')}
                 />
                 {label}
               </Link>

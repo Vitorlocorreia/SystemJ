@@ -527,7 +527,7 @@ export default function FinanceiroContratos({
             onClick={() => setActiveSubTab('mensalidades')}
             className={`py-2 px-4 rounded-lg text-xs font-bold transition-all flex items-center gap-2 ${
               activeSubTab === 'mensalidades'
-                ? 'bg-brand text-white'
+                ? 'bg-text-primary text-background'
                 : 'bg-surface border border-border text-text-secondary hover:text-text-primary'
             }`}
           >
@@ -538,7 +538,7 @@ export default function FinanceiroContratos({
             onClick={() => setActiveSubTab('contratos')}
             className={`py-2 px-4 rounded-lg text-xs font-bold transition-all flex items-center gap-2 ${
               activeSubTab === 'contratos'
-                ? 'bg-brand text-white'
+                ? 'bg-text-primary text-background'
                 : 'bg-surface border border-border text-text-secondary hover:text-text-primary'
             }`}
           >
@@ -810,7 +810,7 @@ export default function FinanceiroContratos({
                               className={`text-xs py-1.5 px-3 rounded-lg font-semibold inline-flex items-center gap-1.5 transition-all ${
                                 isQuitado
                                   ? 'bg-surface border border-border text-text-secondary hover:text-text-primary'
-                                  : 'bg-brand text-white hover:bg-brand-hover font-medium'
+                                  : 'bg-text-primary text-background hover:bg-brand-hover font-medium'
                               }`}
                             >
                               <CreditCard size={12} />
@@ -1050,7 +1050,7 @@ export default function FinanceiroContratos({
                     }}
                     className={`py-2 px-3 text-center rounded-lg border text-xs font-semibold transition-all ${
                       tipoPagamento === 'integral'
-                        ? 'border-brand bg-brand text-white font-medium'
+                        ? 'border-brand bg-text-primary text-background font-medium'
                         : 'border-border bg-surface text-text-secondary'
                     }`}
                   >

@@ -178,15 +178,15 @@ export default function FinanceiroDespesas({
           </div>
           <div className="mt-2 space-y-1 text-xs">
             <div className="flex justify-between">
-              <span className="text-brand">Esportivo:</span>
+              <span className="text-text-primary">Esportivo:</span>
               <strong className="font-mono">{formatCurrency(resumo.esportivo)}</strong>
             </div>
             <div className="flex justify-between">
-              <span className="text-sky-400">Tech:</span>
+              <span className="text-text-secondary">Tech:</span>
               <strong className="font-mono">{formatCurrency(resumo.tech)}</strong>
             </div>
             <div className="flex justify-between">
-              <span className="text-indigo-400">Holding:</span>
+              <span className="text-text-secondary">Holding:</span>
               <strong className="font-mono">{formatCurrency(resumo.holding)}</strong>
             </div>
           </div>

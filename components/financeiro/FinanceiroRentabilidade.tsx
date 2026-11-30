@@ -193,7 +193,7 @@ export default function FinanceiroRentabilidade({
                 <Legend verticalAlign="top" align="right" iconType="circle" wrapperStyle={{ fontSize: '11px', paddingBottom: '8px' }} />
                 <Bar dataKey="Receita" fill="#10B981" radius={[4, 4, 0, 0]} maxBarSize={28} />
                 <Bar dataKey="Custos Diretos" fill="#EF4444" radius={[4, 4, 0, 0]} maxBarSize={28} />
-                <Bar dataKey="Margem" fill="#3B82F6" radius={[4, 4, 0, 0]} maxBarSize={28} />
+                <Bar dataKey="Margem" fill="#E4E4E7" radius={[4, 4, 0, 0]} maxBarSize={28} />
               </BarChart>
             </ResponsiveContainer>
           </div>

@@ -14,10 +14,10 @@ export const DIVISOES_RECEITA_OFICIAIS: {
   icone: string
   curto: string
 }[] = [
-  { nome: 'Gestão de Tráfego', cor: '#3B82F6', icone: '', curto: 'Tráfego' },
-  { nome: 'Gestão de Redes Sociais', cor: '#6366F1', icone: '', curto: 'Redes Sociais' },
-  { nome: 'Gestão de Mídias', cor: '#0EA5E9', icone: '', curto: 'Mídias' },
-  { nome: 'Gestão de Atletas', cor: '#10B981', icone: '', curto: 'Atletas' },
+  { nome: 'Gestão de Tráfego', cor: '#FAFAFA', icone: '', curto: 'Tráfego' },
+  { nome: 'Gestão de Redes Sociais', cor: '#D4D4D8', icone: '', curto: 'Redes Sociais' },
+  { nome: 'Gestão de Mídias', cor: '#A1A1AA', icone: '', curto: 'Mídias' },
+  { nome: 'Gestão de Atletas', cor: '#71717A', icone: '', curto: 'Atletas' },
 ]
 
 function normalizarTexto(s?: string | null): string {
@@ -195,18 +195,18 @@ export const MONTH_FULL = [
 ]
 
 export const DISTINCT_CHART_PALETTE = [
-  '#3B82F6', // Institutional Blue
-  '#6366F1', // Indigo
-  '#0EA5E9', // Sky Slate
-  '#10B981', // Emerald
+  '#FAFAFA', // Pure White
+  '#D4D4D8', // Platinum
+  '#A1A1AA', // Silver
+  '#71717A', // Graphite
+  '#52525B', // Zinc Dark
+  '#22C55E', // Accounting Green
+  '#EF4444', // Accounting Red
+  '#E4E4E7', // Light Silver
+  '#94A3B8', // Cool Slate
   '#64748B', // Slate
-  '#8B5CF6', // Violet
-  '#14B8A6', // Teal
-  '#F59E0B', // Muted Amber
-  '#EF4444', // Crimson
-  '#475569', // Dark Slate
-  '#0284C7', // Deep Sky
-  '#94A3B8', // Cool Gray
+  '#3F3F46', // Charcoal
+  '#D97706', // Muted Amber
 ]
 
 /**

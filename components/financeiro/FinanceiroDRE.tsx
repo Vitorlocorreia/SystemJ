@@ -182,7 +182,7 @@ export default function FinanceiroDRE({
               type="button"
               onClick={() => setVisao('comparativa')}
               className={`py-1.5 px-3 rounded-md font-bold flex items-center gap-1.5 transition-all ${
-                visao === 'comparativa' ? 'bg-brand text-white' : 'text-text-secondary hover:text-text-primary'
+                visao === 'comparativa' ? 'bg-text-primary text-background' : 'text-text-secondary hover:text-text-primary'
               }`}
             >
               <ListTree size={14} />
@@ -192,7 +192,7 @@ export default function FinanceiroDRE({
               type="button"
               onClick={() => setVisao('mensal_6m')}
               className={`py-1.5 px-3 rounded-md font-bold flex items-center gap-1.5 transition-all ${
-                visao === 'mensal_6m' ? 'bg-brand text-white' : 'text-text-secondary hover:text-text-primary'
+                visao === 'mensal_6m' ? 'bg-text-primary text-background' : 'text-text-secondary hover:text-text-primary'
               }`}
             >
               <Columns size={14} />

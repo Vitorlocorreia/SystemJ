@@ -40,8 +40,8 @@ export default function TopHeader() {
           {currentRouteInfo.title}
         </h2>
         {isMola && (
-          <span className="ml-2 text-[11px] font-medium text-brand bg-brand-muted px-2 py-0.5 rounded-md border border-brand/25 flex items-center gap-1">
-            <Building2 size={11} />
+          <span className="ml-2 text-[11px] font-medium text-text-primary bg-surface-elevated px-2 py-0.5 rounded border border-border flex items-center gap-1">
+            <Building2 size={11} className="text-text-secondary" />
             Jota Esportivo
           </span>
         )}

@@ -1,26 +1,28 @@
 @import "tailwindcss";
 
 @theme {
-  /* ── Institutional Dark Palette (Mercury / Stripe inspired) ── */
-  --color-background: #090B0F;
-  --color-surface: #11141B;
-  --color-surface-elevated: #171B24;
-  --color-border: #232836;
-  --color-text-primary: #F3F4F6;
-  --color-text-secondary: #8C95A6;
+  /* ── Grupo Jota Monochrome ERP Palette (Black / White / Silver-Graphite) ── */
+  --color-background: #09090B;
+  --color-surface: #111113;
+  --color-surface-elevated: #18181B;
+  --color-border: #27272A;
+  --color-text-primary: #FAFAFA;
+  --color-text-secondary: #A1A1AA;
 
-  /* Institutional Blue / Indigo Primary Accent */
-  --color-brand: #3B82F6;
-  --color-brand-hover: #2563EB;
-  --color-brand-muted: rgba(59, 130, 246, 0.12);
+  /* Institutional Silver / Platinum Accent (3rd concise color) */
+  --color-brand: #E4E4E7;
+  --color-brand-hover: #FFFFFF;
+  --color-brand-muted: rgba(228, 228, 231, 0.08);
+  --color-silver: #A1A1AA;
+  --color-graphite: #27272A;
 
-  /* Legacy token remapped globally to eliminate gold across the entire app */
-  --color-gold: #3B82F6;
-  --color-gold-muted: rgba(59, 130, 246, 0.12);
+  /* Legacy token remapped globally to Platinum/Silver (eliminating gold & blue) */
+  --color-gold: #E4E4E7;
+  --color-gold-muted: rgba(228, 228, 231, 0.08);
 
-  /* Restrained Semantic Tokens */
+  /* Discreet Accounting Semantic Tokens (data only) */
   --color-danger: #EF4444;
-  --color-success: #10B981;
+  --color-success: #22C55E;
   --color-warning: #D97706;
 
   /* Precision Enterprise Typography */
@@ -32,16 +34,16 @@
   --text-display-lg: 40px;
   --text-display-md: 28px;
 
-  /* Crisp hairline shadows — no neon glows */
-  --shadow-gold: 0 0 0 1px rgba(59, 130, 246, 0.35);
-  --shadow-gold-glow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(59, 130, 246, 0.25);
+  /* Hairline elevation only — zero colored glows */
+  --shadow-gold: 0 0 0 1px rgba(228, 228, 231, 0.2);
+  --shadow-gold-glow: 0 1px 2px rgba(0, 0, 0, 0.5);
 
-  --animate-fade-in: fade-in 0.18s ease-out;
-  --animate-slide-in: slide-in 0.18s ease-out;
+  --animate-fade-in: fade-in 0.16s ease-out;
+  --animate-slide-in: slide-in 0.16s ease-out;
   --animate-scale-in: scale-in 0.14s cubic-bezier(0.16, 1, 0.3, 1);
 
   @keyframes fade-in {
-    from { opacity: 0; transform: translateY(3px); }
+    from { opacity: 0; transform: translateY(2px); }
     to { opacity: 1; transform: translateY(0); }
   }
   @keyframes slide-in {
@@ -67,7 +69,7 @@
   * {
     @apply border-border;
     scrollbar-width: thin;
-    scrollbar-color: #232836 transparent;
+    scrollbar-color: #27272A transparent;
   }
 
   *::-webkit-scrollbar {
@@ -80,94 +82,94 @@
   }
 
   *::-webkit-scrollbar-thumb {
-    background-color: #232836;
+    background-color: #27272A;
     border-radius: 3px;
   }
 
   *::-webkit-scrollbar-thumb:hover {
-    background-color: #32394C;
+    background-color: #3F3F46;
   }
 }
 
 @layer components {
-  /* ── Buttons ── */
+  /* ── Buttons (High-Contrast Monochrome ERP) ── */
   .btn-primary {
-    @apply bg-brand text-white font-medium px-4 py-2 rounded-md text-xs sm:text-sm
-           shadow-xs transition-colors duration-150 hover:bg-brand-hover active:scale-[0.99]
+    @apply bg-text-primary text-background font-medium px-3.5 py-2 rounded-md text-xs
+           transition-colors duration-150 hover:bg-white active:scale-[0.99]
            disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .btn-secondary {
-    @apply bg-surface-elevated border border-border text-text-primary font-medium px-4 py-2 rounded-md text-xs sm:text-sm
-           transition-colors duration-150 hover:border-text-secondary/40 hover:bg-surface
+    @apply bg-surface-elevated border border-border text-text-primary font-medium px-3.5 py-2 rounded-md text-xs
+           transition-colors duration-150 hover:border-text-secondary/50 hover:bg-surface
            active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .btn-ghost {
-    @apply text-text-secondary font-medium px-3 py-1.5 rounded-md text-xs sm:text-sm
+    @apply text-text-secondary font-medium px-3 py-1.5 rounded-md text-xs
            transition-colors duration-150 hover:text-text-primary hover:bg-surface-elevated
            active:scale-[0.99];
   }
 
   .btn-danger {
-    @apply bg-danger text-white font-medium px-4 py-2 rounded-md text-xs sm:text-sm
-           transition-colors duration-150 hover:brightness-110 active:scale-[0.99]
+    @apply bg-danger/15 border border-danger/30 text-danger font-medium px-3.5 py-2 rounded-md text-xs
+           transition-colors duration-150 hover:bg-danger hover:text-white active:scale-[0.99]
            disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
-  /* ── Cards ── */
+  /* ── Cards (Crisp ERP Panels) ── */
   .card {
-    @apply bg-surface border border-border rounded-lg p-5 min-w-0 overflow-hidden;
+    @apply bg-surface border border-border rounded-md p-4 min-w-0 overflow-hidden;
   }
 
   .card-elevated {
-    @apply bg-surface-elevated border border-border rounded-lg p-5 min-w-0 overflow-hidden;
+    @apply bg-surface-elevated border border-border rounded-md p-4 min-w-0 overflow-hidden;
   }
 
   /* ── Inputs ── */
   .input {
-    @apply w-full bg-background border border-border rounded-md px-3 py-2 text-sm text-text-primary
-           placeholder:text-text-secondary/70
-           focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20
+    @apply w-full bg-background border border-border rounded-md px-3 py-1.5 text-xs text-text-primary
+           placeholder:text-text-secondary/60
+           focus:outline-none focus:border-text-secondary focus:ring-1 focus:ring-text-secondary/30
            transition-colors duration-150;
   }
 
   .label {
-    @apply text-[11px] font-medium text-text-secondary uppercase tracking-wider mb-1.5 block;
+    @apply text-[10px] font-medium text-text-secondary uppercase tracking-wider mb-1.5 block;
   }
 
   /* ── Badges ── */
   .badge {
-    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium max-w-full truncate;
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium max-w-full truncate;
   }
 
   .badge-gold {
-    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-brand-muted text-brand border border-brand/25 max-w-full truncate;
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-surface-elevated text-text-primary border border-border max-w-full truncate;
   }
 
   .badge-brand {
-    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-brand-muted text-brand border border-brand/25 max-w-full truncate;
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-surface-elevated text-text-primary border border-border max-w-full truncate;
   }
 
   .badge-success {
-    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-success/10 text-success border border-success/20 max-w-full truncate;
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-success/10 text-success border border-success/20 max-w-full truncate;
   }
 
   .badge-danger {
-    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-danger/10 text-danger border border-danger/20 max-w-full truncate;
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-danger/10 text-danger border border-danger/20 max-w-full truncate;
   }
 
   .badge-secondary {
-    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-surface-elevated text-text-secondary border border-border max-w-full truncate;
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-surface-elevated text-text-secondary border border-border max-w-full truncate;
   }
 
   /* ── KPI Number ── */
   .kpi-number {
-    @apply font-sans text-xl sm:text-2xl font-semibold text-text-primary tabular-nums truncate block max-w-full tracking-[-0.025em];
+    @apply font-mono text-xl sm:text-2xl font-semibold text-text-primary tabular-nums truncate block max-w-full tracking-[-0.03em];
   }
 
   .kpi-number-gold {
-    @apply font-sans text-xl sm:text-2xl font-semibold text-brand tabular-nums truncate block max-w-full tracking-[-0.025em];
+    @apply font-mono text-xl sm:text-2xl font-semibold text-text-primary tabular-nums truncate block max-w-full tracking-[-0.03em];
   }
 
   /* ── Dividers ── */
@@ -188,7 +190,7 @@
 
   .nav-item-active {
     @apply flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[13px] font-medium
-           transition-colors duration-150 text-text-primary bg-surface-elevated border border-border/80;
+           transition-colors duration-150 text-text-primary bg-surface-elevated border border-border;
   }
 
   /* ── Mobile helpers ── */

@@ -244,7 +244,7 @@ export default function FinanceiroPrevisao({
                 type="button"
                 onClick={() => setHorizonteMeses(h)}
                 className={`py-1 px-2.5 rounded font-semibold transition-all ${
-                  horizonteMeses === h ? 'bg-brand text-white font-medium' : 'text-text-secondary hover:text-text-primary'
+                  horizonteMeses === h ? 'bg-text-primary text-background font-medium' : 'text-text-secondary hover:text-text-primary'
                 }`}
               >
                 {h}m
@@ -338,7 +338,7 @@ export default function FinanceiroPrevisao({
               <ReferenceLine y={0} stroke="#444444" strokeDasharray="2 2" />
               <Tooltip content={<CustomTooltip />} />
               <Legend verticalAlign="top" align="right" iconType="circle" wrapperStyle={{ paddingBottom: '10px', fontSize: '11px' }} />
-              <Bar dataKey="Receita Projetada" fill="#3B82F6" radius={[4, 4, 0, 0]} maxBarSize={32} />
+              <Bar dataKey="Receita Projetada" fill="#E4E4E7" radius={[4, 4, 0, 0]} maxBarSize={32} />
               <Bar dataKey="Custos Estimados" fill="#EF4444" radius={[4, 4, 0, 0]} maxBarSize={32} />
               <Line type="monotone" dataKey="Lucro Projetado" stroke="#06B6D4" strokeWidth={2.5} dot={{ r: 4, fill: '#06B6D4' }} />
             </ComposedChart>
