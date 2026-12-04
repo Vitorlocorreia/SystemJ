@@ -5,7 +5,7 @@ export type RegimeContabil = 'caixa' | 'competencia'
 export type DivisaoReceitaNome =
   | 'Gestão de Tráfego'
   | 'Gestão de Redes Sociais'
-  | 'Gestão de Mídias'
+  | 'Sistemas'
   | 'Gestão de Atletas'
 
 export const DIVISOES_RECEITA_OFICIAIS: {
@@ -16,7 +16,7 @@ export const DIVISOES_RECEITA_OFICIAIS: {
 }[] = [
   { nome: 'Gestão de Tráfego', cor: '#FAFAFA', icone: '', curto: 'Tráfego' },
   { nome: 'Gestão de Redes Sociais', cor: '#D4D4D8', icone: '', curto: 'Redes Sociais' },
-  { nome: 'Gestão de Mídias', cor: '#A1A1AA', icone: '', curto: 'Mídias' },
+  { nome: 'Sistemas', cor: '#A1A1AA', icone: '', curto: 'Sistemas' },
   { nome: 'Gestão de Atletas', cor: '#71717A', icone: '', curto: 'Atletas' },
 ]
 
@@ -34,7 +34,7 @@ export function matchDivisaoOficial(texto?: string | null): DivisaoReceitaNome |
   if (!n) return null
   if (n.includes('trafego')) return 'Gestão de Tráfego'
   if (n.includes('redes sociais') || n.includes('rede social')) return 'Gestão de Redes Sociais'
-  if (n.includes('gestao de midia') || n === 'midias' || n === 'midia') return 'Gestão de Mídias'
+  if (n.includes('sistema') || n.includes('gestao de midia') || n === 'midias' || n === 'midia') return 'Sistemas'
   if (n.includes('atleta')) return 'Gestão de Atletas'
   return null
 }
