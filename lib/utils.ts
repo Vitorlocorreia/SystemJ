@@ -41,24 +41,42 @@ export function isFilmmakerProfile(profile?: { cargo?: string | null; role?: str
 
 export const BLOCKED_USER_IDS = new Set([
   '6a23c121-2984-4c42-b95d-b2b19643e2c9', // Rennan
+  'df1261ea-2fa1-409a-8089-65c7e901e532', // João Mola
 ])
 
 export const BLOCKED_PROFILE_IDS = new Set([
   '7e65077e-8eb0-4a16-bc96-400e60ddea1a', // Rennan
+  '71783872-5240-4f64-add8-6b7859065376', // João Mola
 ])
 
-export function isBlockedUser(user?: { id?: string | null; email?: string | null } | null): boolean {
+const BLOCKED_KEYWORDS = ['rennan', 'renan', 'mola', 'brunno']
+
+function matchesBlockedKeyword(value?: string | null): boolean {
+  if (!value) return false
+  const lower = value.toLowerCase()
+  return BLOCKED_KEYWORDS.some((kw) => lower.includes(kw))
+}
+
+export function isBlockedUser(
+  user?: {
+    id?: string | null
+    email?: string | null
+    user_metadata?: { nome?: string | null; full_name?: string | null; name?: string | null } | null
+  } | null
+): boolean {
   if (!user) return false
   if (user.id && BLOCKED_USER_IDS.has(user.id)) return true
-  const emailLower = user.email?.toLowerCase() || ''
-  return emailLower.includes('rennan')
+  if (matchesBlockedKeyword(user.email)) return true
+  if (matchesBlockedKeyword(user.user_metadata?.nome)) return true
+  if (matchesBlockedKeyword(user.user_metadata?.full_name)) return true
+  if (matchesBlockedKeyword(user.user_metadata?.name)) return true
+  return false
 }
 
 export function isBlockedProfile(profile?: { id?: string | null; user_id?: string | null; nome?: string | null } | null): boolean {
   if (!profile) return false
   if (profile.id && BLOCKED_PROFILE_IDS.has(profile.id)) return true
   if (profile.user_id && BLOCKED_USER_IDS.has(profile.user_id)) return true
-  const nomeLower = profile.nome?.toLowerCase() || ''
-  return nomeLower.includes('rennan')
+  return matchesBlockedKeyword(profile.nome)
 }
 

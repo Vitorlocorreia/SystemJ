@@ -3,7 +3,7 @@ import TopHeader from '@/components/shared/TopHeader'
 import { Toaster } from 'sonner'
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
-import { isBlockedUser } from '@/lib/utils'
+import { isBlockedUser, isBlockedProfile } from '@/lib/utils'
 
 export default async function DashboardLayout({
   children,
@@ -18,6 +18,16 @@ export default async function DashboardLayout({
   }
 
   if (isBlockedUser(user)) {
+    redirect('/login?blocked=1')
+  }
+
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('id, user_id, nome')
+    .eq('user_id', user.id)
+    .single()
+
+  if (isBlockedProfile(profile)) {
     redirect('/login?blocked=1')
   }
 
